@@ -1,15 +1,31 @@
 # My Fitness
 
-A personal, installable fitness tracker for iPhone and desktop browsers. Log running, water, workouts and weight, or use saved routines, circuits, the rest timer, records and scheduling. The app works offline after its first successful online load. The optional username personalizes the app on your device.
+A personal, installable fitness tracker for iPhone and desktop browsers. Log water and workouts, follow saved routines, and plan sessions on a calendar. The app works offline after its first successful online load.
 
 ## Install on iPhone
 
 1. Open [My Fitness](https://the-ghost-code.github.io/my-fitness/) in Safari.
 2. From Safari's Share menu, tap **Add to Home Screen**, turn on **Open as Web App** if offered, and tap **Add**.
 3. Open My Fitness from the Home Screen while online. Then reopen it in Airplane Mode to confirm it works offline.
-4. Tap **Set username** if you want to personalize the header. Start logging from the Home Screen app so you can return to the same copy of your history.
+4. Enter a username on the welcome screen or continue without one. Return to the Home Screen app to use the same copy of your history.
 
-Fitness history and the username are stored in the browser or installed app on that device. Browser contexts and devices can have separate storage. To move your fitness history, use **Export backup** in the old app and **Restore backup** in the new copy. Keep backups outside the repository.
+## Use the app
+
+- **Water** records drinks in US fluid ounces, displays the cup equivalent, and tracks your daily goal.
+- **Workouts** lets you record something you already did, such as a bike ride or run, or start a saved routine and record each set. Running distance entered while logging a run counts toward running progress.
+- **Routines** holds reusable exercise plans. Create one or edit a starter. Choose **Plan** to open Calendar with that routine selected.
+- **Calendar** shows planned and completed workouts. Pick a date, plan a routine, then start it from that date's list. Finishing that session marks the plan complete.
+- **Timer** opens a countdown from any tracker screen. The 10-second, 30-second, and one-minute buttons start immediately. The app shows when time is up. The timer does not send background alerts.
+
+## Move your data to another device
+
+Your username and data are stored in the browser or installed app on that device. You can enter the same username on your laptop and iPhone. Each installation keeps its own history.
+
+1. On the old device, open **Settings → Export backup**.
+2. Transfer the JSON file to the new device, for example with AirDrop or Files.
+3. Launch the copy of My Fitness you plan to keep using. Open **Settings → Restore backup** and select the file.
+
+Restore replaces the fitness history on the receiving device. Export that device's history first if you want to keep a separate copy. The profile username and quick timer remain on the original device. Keep backups outside the repository.
 
 ## Start developing
 Run `python -m http.server 8000` from the project and open `http://localhost:8000`. Run `python scripts/check.py` for static checks (Python 3 and Node.js).

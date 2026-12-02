@@ -4,9 +4,11 @@ Static HTML/CSS/JavaScript; no dependencies or build system. Root is the deploya
 
 | File | Responsibility |
 |---|---|
-| index.html / app.css | UI, responsive styles, running/water/weight/workout logs, goals and service-worker registration. |
+| index.html / app.css | App screens, navigation and responsive styling. |
+| tracker.js | Tracker navigation, running, water, weight, activity logging and goals. |
 | storage.js | Local persistence, backup validation, legacy migration and recovery. |
-| profile.js | Optional device-local username. |
+| profile.js | Welcome screen, optional device-local username and service-worker registration. |
+| timer.js | Standalone countdown using a local expiry timestamp. |
 | routines.js | Built-in/custom exercise library, builder, saved routines, session/results, circuits, records, schedule, timer. Extends base normalize/render functions. |
 | manifest.webmanifest | App identity, scope/start URL, standalone display, icon declarations. |
 | sw.js | Versioned, scope-specific precache for the app shell. |
@@ -17,7 +19,7 @@ Static HTML/CSS/JavaScript; no dependencies or build system. Root is the deploya
 
 Routine items contain exercise identity, name, sets, amount, unit and weight. Sessions clone templates and expand circuit rounds; track done counts and results by item/set; rest uses `restUntil` epoch milliseconds. Historical sessions may use targets as fallback for actual results. Calendar entries reference routine IDs and store names/dates. Keep historical snapshots independent of later edits.
 
-Schema version 1 adds a root `schemaVersion` field. Unversioned backups use the same record layout and receive defaults for absent feature fields. Unsupported versions and malformed nested records are rejected before storage is replaced. If stored data cannot be opened, the app keeps the original contents available for export and waits for an explicit restore. The username lives in `my-fitness-username` and stays with the current device when restoring a fitness backup.
+Schema version 2 adds optional workout fields `distanceMiles`, `runId`, and `scheduleId`, and optional `scheduleId` on an active workout. When logging a run with distance, `runId` links its workout and mileage records. A planned workout carries its calendar entry ID from start to completion. Version 1 and unversioned backups preserve their existing fields, get defaults for absent collections, and adopt version 2 on export or save. Unsupported versions and malformed records are rejected before storage is replaced. Unreadable stored data remains available for export until a confirmed restore. The username and quick timer use local keys `my-fitness-username` and `my-fitness-quick-timer`. Fitness backups transfer the data stored under `miletracker-v1`.
 
 ## Proposed architecture, not implemented
 Gradually extract pure modules for date/unit conversion, exercise catalog, domain models, derived metrics and UI rendering. Prefer simple vanilla JS until a clear need for a framework. Add migration fixtures for any future schema change and preserve the original storage key. Consider IndexedDB if storage requirements justify it.

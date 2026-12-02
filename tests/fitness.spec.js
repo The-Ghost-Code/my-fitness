@@ -9,8 +9,15 @@ const backup = value => ({
   buffer: Buffer.from(JSON.stringify(value))
 });
 
+async function openApp(page, path = app) {
+  await page.goto(path);
+  await page.getByRole('button', { name: 'Continue without a username' }).click();
+}
+
 test('logs runs, water, workouts and weight and retains them after reload', async ({ page }) => {
-  await page.goto(app);
+  await openApp(page);
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await page.getByRole('button', { name: 'Running progress', exact: true }).click();
   for (const miles of ['0.25', '1.5']) {
     await page.locator('#miles').fill(miles);
     await page.locator('#runForm button').click();
@@ -22,10 +29,13 @@ test('logs runs, water, workouts and weight and retains them after reload', asyn
   await page.getByRole('button', { name: 'Workouts', exact: true }).click();
   await page.locator('#minutes').fill('20');
   await page.locator('#workoutForm button').click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Weight', exact: true }).click();
   await page.locator('#pounds').fill('165.5');
   await page.locator('#weightForm button').click();
   await page.reload();
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await page.getByRole('button', { name: 'Running progress', exact: true }).click();
   await expect(page.locator('#total')).toHaveText('1.75');
   expect(await stored(page)).toMatchObject({
     runs: [{ miles: 0.25 }, { miles: 1.5 }],
@@ -36,12 +46,18 @@ test('logs runs, water, workouts and weight and retains them after reload', asyn
 });
 
 test('restores a legacy backup and leaves history intact when nested data is invalid', async ({ page }) => {
-  await page.goto(app);
+  await openApp(page);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   page.on('dialog', dialog => dialog.accept());
   const legacy = { runs: [{ id: 'old-run', date: '2025-12-31', miles: 2.1 }], goals: { '2025-12': 20 } };
   await page.locator('#file').setInputFiles(backup(legacy));
   await expect(page.locator('#status')).toHaveText('Backup restored.');
-  expect(await stored(page)).toMatchObject({ ...legacy, schemaVersion: 1, routines: [] });
+  expect(await stored(page)).toMatchObject({ ...legacy, schemaVersion: 2, routines: [] });
+  const versionOne = { ...legacy, schemaVersion: 1, workouts: [
+    { id: 'old-workout', date: '2025-12-31', type: 'Cycling', minutes: 18 }
+  ] };
+  await page.locator('#file').setInputFiles(backup(versionOne));
+  await expect.poll(async () => (await stored(page)).workouts).toEqual(versionOne.workouts);
   for (const malformed of [
     { ...legacy, schedule: {} },
     { ...legacy, runs: [{ id: 'bad', date: '2025-02-30', miles: 4 }] },
@@ -55,7 +71,7 @@ test('restores a legacy backup and leaves history intact when nested data is inv
 });
 
 test('retains unreadable local data until a valid backup is confirmed', async ({ page }) => {
-  await page.goto(app);
+  await openApp(page);
   await page.evaluate(key => localStorage.setItem(key, '{broken'), key);
   await page.reload();
   await expect(page.locator('#status')).toContainText('Saved data could not be opened');
@@ -64,12 +80,12 @@ test('retains unreadable local data until a valid backup is confirmed', async ({
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#file').setInputFiles(backup({ runs: [], goals: {} }));
   await expect(page.locator('#tabs')).toBeVisible();
-  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 1 });
+  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 2 });
 });
 
 test('resumes a circuit, keeps actual sets, and only transfers running mileage', async ({ page }) => {
-  await page.goto(app);
-  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await openApp(page);
+  await page.getByRole('button', { name: 'Routines', exact: true }).click();
   await page.locator('#newRoutine').click();
   await page.locator('#routineName').fill('Run and walk');
   await page.locator('#rounds').fill('2');
@@ -104,14 +120,16 @@ test('resumes a circuit, keeps actual sets, and only transfers running mileage',
 
 test('remembers the local username and logs offline on the Pages-style URL', async ({ page, context }) => {
   await page.goto(app);
-  await page.locator('#profileLink').click();
+  await expect(page.locator('#tabs')).toBeHidden();
   await page.getByLabel('Username', { exact: true }).fill('River');
-  await page.getByRole('button', { name: 'Save username' }).click();
-  await expect(page.locator('#profileStatus')).toHaveText('Username saved on this device.');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Water', exact: true })).toBeVisible();
+  await expect(page.locator('#profileName')).toBeHidden();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#profileLink')).toHaveText('River');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.locator('#profileName')).toHaveText('Username: River');
   await page.getByRole('button', { name: 'Water', exact: true }).click();
   await page.locator('[data-oz="8"]').click();
   await page.reload();
@@ -119,10 +137,123 @@ test('remembers the local username and logs offline on the Pages-style URL', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 });
 
+test('logs bike and run activities with actual time and counts running miles once', async ({ page }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await page.getByRole('button', { name: 'Bike ride', exact: true }).click();
+  await page.getByLabel('Minutes (optional)').fill('42');
+  await page.getByLabel('Distance in miles (optional)').fill('8');
+  await page.getByRole('button', { name: 'Log workout', exact: true }).click();
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  await page.getByLabel('Minutes (optional)').fill('25');
+  await page.getByLabel('Distance in miles (optional)').fill('2.5');
+  await page.getByRole('button', { name: 'Log workout', exact: true }).click();
+  const state = await stored(page);
+  expect(state.workouts).toMatchObject([
+    { type: 'Cycling', minutes: 42, distanceMiles: 8 },
+    { type: 'Running', minutes: 25, distanceMiles: 2.5 }
+  ]);
+  expect(state.runs).toHaveLength(1);
+  expect(state.runs[0]).toMatchObject({ id: state.workouts[1].runId, miles: 2.5 });
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await expect(page.locator('#scheduleList')).toContainText('Bike ride · 42 min · 8 mi');
+  await expect(page.locator('#scheduleList')).toContainText('Running · 25 min · 2.5 mi');
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: /Delete Running/ }).click();
+  expect((await stored(page)).runs).toEqual([]);
+});
+
+test('saves a starter routine and moves a planned workout to completed', async ({ page }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: 'Routines', exact: true }).click();
+  await page.getByRole('button', { name: 'Use Bodyweight Basics' }).click();
+  await page.getByLabel('Routine name').fill('My Bodyweight Circuit');
+  await page.getByRole('button', { name: 'Save routine' }).click();
+  await expect(page.locator('#savedRoutines')).toContainText('My Bodyweight Circuit');
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await page.getByRole('button', { name: 'Saved routines', exact: true }).click();
+  await expect(page.locator('#workoutRoutines')).toContainText('My Bodyweight Circuit');
+  await expect(page.locator('#activityPanel')).toBeHidden();
+  await page.getByRole('button', { name: 'Routines', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await page.getByRole('button', { name: 'Plan routine' }).click();
+  const plans = (await stored(page)).schedule;
+  expect(plans).toHaveLength(1);
+  await page.getByRole('button', { name: 'Plan routine' }).click();
+  await expect(page.locator('#scheduleNotice')).toContainText('Already planned');
+  await page.locator('#scheduleList').getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('#activeSession')).toBeVisible();
+  await page.locator('#activeSession').getByRole('button', { name: '+ Complete set' }).first().click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await page.locator('#scheduleList').getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.locator('#sessionProgress')).toContainText('1 / 6');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#finishRoutine').click();
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await expect(page.locator('#scheduleList')).toContainText('✓ Completed');
+  await expect(page.locator('#scheduleList').getByRole('button', { name: 'Start' })).toHaveCount(0);
+  expect((await stored(page)).workouts[0].scheduleId).toBe(plans[0].id);
+});
+
+test('starts, ends, restarts and expires a preset countdown across reload', async ({ page }) => {
+  await page.clock.install();
+  await openApp(page);
+  await page.locator('#openTimer').click();
+  const dialog = page.getByRole('dialog', { name: 'Quick timer' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '1 min' }).click();
+  await expect(page.locator('#timerClock')).toHaveText('1:00');
+  await dialog.getByRole('button', { name: 'End' }).click();
+  await expect(page.locator('#timerStatus')).toHaveText('Ended');
+  await dialog.getByRole('button', { name: '10 sec' }).click();
+  await page.clock.fastForward(4000);
+  await expect(page.locator('#timerClock')).toHaveText(/0:0[56]/);
+  await dialog.getByRole('button', { name: 'Restart' }).click();
+  await expect(page.locator('#timerClock')).toHaveText('0:10');
+  await page.reload();
+  await page.locator('#openTimer').click();
+  await expect(page.locator('#timerStatus')).toHaveText('Counting down');
+  await page.clock.fastForward(11000);
+  await expect(page.locator('#timerStatus')).toHaveText('Time’s up');
+  await dialog.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('#timerClock')).toHaveText('0:10');
+});
+
+test('transfers history by backup while the receiving profile keeps its own username', async ({ page, browser }) => {
+  await openApp(page);
+  await page.locator('[data-oz="12"]').click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export backup' }).click();
+  const exported = await download;
+
+  const receivingDevice = await browser.newContext();
+  try {
+    const receiver = await receivingDevice.newPage();
+    await receiver.goto(page.url());
+    await receiver.getByLabel('Username', { exact: true }).fill('Phone');
+    await receiver.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(receiver.locator('#waterTotal')).toHaveText('0 / 64 oz');
+    await receiver.getByRole('button', { name: 'Settings', exact: true }).click();
+    receiver.once('dialog', dialog => dialog.accept());
+    await receiver.locator('#file').setInputFiles(await exported.path());
+    await expect(receiver.locator('#status')).toHaveText('Backup restored.');
+    await expect(receiver.locator('#profileName')).toHaveText('Username: Phone');
+    await receiver.getByRole('button', { name: 'Water', exact: true }).click();
+    await expect(receiver.locator('#waterTotal')).toHaveText('12 / 64 oz');
+  } finally {
+    await receivingDevice.close();
+  }
+});
+
 test('activates an updated cache after closing the old page and keeps saved data', async ({ page, context, request, browserName }) => {
   test.skip(browserName !== 'chromium', 'The upgrade fixture has one shared release switch.');
-  await page.goto('/upgrade/');
+  await openApp(page, '/upgrade/');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await page.getByRole('button', { name: 'Running progress', exact: true }).click();
   await page.locator('#miles').fill('0.25');
   await page.locator('#runForm button').click();
   expect((await request.post('/upgrade/release')).ok()).toBe(true);
@@ -134,8 +265,10 @@ test('activates an updated cache after closing the old page and keeps saved data
   await expect.poll(() => next.evaluate(async () => {
     const keys = (await caches.keys()).filter(key => key.includes('/upgrade/:'));
     return keys.map(key => key.split(':').at(-1));
-  })).toEqual(['v6-test']);
+  })).toEqual(['next-test']);
   await context.setOffline(true);
   await next.reload();
+  await next.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await next.getByRole('button', { name: 'Running progress', exact: true }).click();
   await expect(next.locator('#total')).toHaveText('0.25');
 });

@@ -9,18 +9,18 @@ One personal fitness app replacing separate paid trackers. Fast enough to use mi
 |---|---|
 | Running | Log date and positive miles manually; multiple runs per day; edit or delete mistakes (edit may need implementation); monthly/yearly totals and configurable goals; history and progress visualization. |
 | Water | One-tap common glass/bottle sizes; 8 US fl oz = one cup; custom amount; daily goal; show ounces and cup equivalents; browse dates and undo mistakes. |
-| Workouts | Manual session logging and weekly goal; saved routines and completed sessions remain independent. |
+| Workouts | Log past activities such as a bike ride or run with minutes and optional distance; start or resume routines separately; count running distance once and show weekly progress. |
 | Weight | Log dated pounds; view history and trends; correct mistakes. |
 | Exercise library | Search/filter built-in exercises by category; add custom exercises; stable IDs; expandable definitions. No pictures/videos at present. |
-| Routine builder | Name, add exercises with one tap, reorder, configure sets/reps/weight/time/distance, save, edit, duplicate, delete and reuse. |
+| Routine builder | Create from scratch or customize a starter. Name, add exercises with one tap, reorder, configure sets/reps/weight/time/distance, save, edit, duplicate, delete and reuse. |
 | Active workout | Start saved routine, log actual results set by set, resume after reload, finish or discard intentionally; show previous results. |
 | Circuit | Repeat an ordered group for configurable rounds; track each set and round independently. |
-| Rest | Configurable countdown after sets; skip/restart; use timestamps so elapsed time is correct after suspension. No background notification guarantee. |
+| Timers | Open a standalone timer from any tracker screen and start, end or restart with 10-second, 30-second and one-minute presets. A separate configurable countdown starts after routine sets. Both use timestamps to account for suspension. |
 | Records | Derive from actual results; compare like exercise and unit; display heaviest weight and best amount clearly as independent records. |
-| Calendar | Schedule saved routine by local date, optional weekly recurrence, view completed workouts and launch planned routine. |
+| Calendar | Plan a saved routine by local date with optional weekly recurrence. Start it from the date's list, mark the plan complete on finish and show logged activities on their actual dates. |
 | Integration | Offer to add completed running distance once on finish; do not count walking/carries as running; no double counting. |
 | Persistence | Keep history, goals, routines and active sessions locally; export/import; support older backups; reject malformed data without erasing existing state. |
-| Local profile | Optional username personalizes the header and persists on the current device. Fitness history remains available on that device across app launches. |
+| Local profile | The first launch opens a welcome screen with an optional username. Returning visits reopen the tracker. Change the username and transfer history from Settings. |
 | PWA | Install from HTTPS, standalone appearance, offline after successful cache setup, reliable updates. |
 
 See the QA plan for which requirements still need verification.

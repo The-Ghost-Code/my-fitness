@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'miletracker-v1';
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 let recoveryRequired = false;
 let originalData;
 
@@ -24,14 +24,17 @@ function validateBackup(value) {
   );
 
   return isRecord(value) &&
-    optional('schemaVersion', version => version === SCHEMA_VERSION) &&
+    optional('schemaVersion', version => version === 1 || version === SCHEMA_VERSION) &&
     entries(value.runs, row => positive(row.miles)) &&
     goals(value.goals, /^\d{4}-(0[1-9]|1[0-2])$/) &&
     optional('annualGoals', record => goals(record, /^\d{4}$/)) &&
     optional('water', rows => entries(rows, row => positive(row.oz))) &&
     optional('weights', rows => entries(rows, row => positive(row.lb))) &&
     optional('workouts', rows => entries(rows, row =>
-      typeof row.type === 'string' && (row.minutes === 0 || positive(row.minutes))
+      typeof row.type === 'string' && (row.minutes === 0 || positive(row.minutes)) &&
+      (row.distanceMiles === undefined || positive(row.distanceMiles)) &&
+      (row.runId === undefined || typeof row.runId === 'string' && row.type === 'Running' && positive(row.distanceMiles)) &&
+      (row.scheduleId === undefined || typeof row.scheduleId === 'string')
     )) &&
     optional('waterGoal', goal => positive(goal) && goal <= 256) &&
     optional('workoutGoal', positive) &&
@@ -54,8 +57,8 @@ function loadState() {
 
 function setRecoveryMode(enabled) {
   $('tabs').hidden = enabled;
-  document.querySelectorAll('.panel').forEach(panel => panel.hidden = enabled);
-  if (!enabled) tab('running');
+  $('otherTrackers').hidden = enabled;
+  if (enabled) tab('settings');
   $('export').disabled = enabled && originalData == null;
 }
 
@@ -63,9 +66,11 @@ function persistState() {
   if (recoveryRequired) return false;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    $('saveError').hidden = true;
     return true;
   } catch {
-    $('status').textContent = 'Could not save locally. Export a backup before closing.';
+    $('saveError').textContent = 'Could not save locally. Open Settings and export a backup before closing.';
+    $('saveError').hidden = false;
     return false;
   }
 }

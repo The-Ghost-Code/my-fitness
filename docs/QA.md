@@ -2,7 +2,7 @@
 
 Run `python scripts/check.py` for static checks. Set up Playwright with `npm ci` and `npx playwright install chromium webkit`, then run `npm test`. Use disposable browser profiles and synthetic backups for manual recovery tests.
 
-The browser suite exercises core logging and reload, running-only backup migration, invalid and unreadable data recovery, a partial circuit across reload, running mileage transfer, records, on-device username and offline logging. Chromium also exercises a simulated worker upgrade. Use an iPhone to check installation, standalone display, keyboard and touch behavior, and Airplane Mode.
+The browser suite exercises core logging and reload, legacy backup migration, invalid and unreadable data recovery, a partial circuit across reload, bike and run activity logging, running mileage transfer, records, welcome and username, offline logging, calendar completion, and quick timer controls. Chromium also exercises a simulated worker upgrade. Use an iPhone to check installation, standalone display, keyboard and touch behavior, and Airplane Mode.
 
 The v4 audit found that existing logs offer deletion and re-entry for corrections, and the exercise library shows category and equipment without expandable definitions. Detailed calendar, routine editing and broader accessibility scenarios remain in the manual checklist.
 
@@ -20,8 +20,10 @@ The v4 audit found that existing logs offer deletion and re-entry for correction
 | SES-03 | Finish lap and sprint, accept mileage transfer | Only completed running distance added once; correct conversion. |
 | SES-04 | Decline mileage transfer; double click finish; discard active session | No duplicate entries; discard confirmation; no unwanted mileage. |
 | TIMER-01 | Start rest, skip, restart, background/reopen | Countdown based on elapsed time; no negative values. |
+| TIMER-02 | Start a preset, end, restart, reload and let expire | Status and remaining time update correctly across screens and reload. |
 | PR-01 | Complete same exercise twice at different weights/reps | Previous results correct; records accurately labeled; deletion recalculates. |
 | CAL-01 | Schedule weekly for eight weeks across month boundary | Eight local-date occurrences; duplicate prevention; launch/remove works. |
+| CAL-02 | Save a starter, plan it, start it from Calendar and finish | Plan shows as completed and appears once on the selected day. |
 | WT-01 | Log several weights including same-date entries | Accurate trend/history and persistence. |
 | BACK-01 | Export state, import into clean profile | All features and active session restored. |
 | BACK-02 | Import invalid JSON or invalid nested state | Existing state preserved; clear error. |
