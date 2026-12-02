@@ -1,0 +1,113 @@
+const STORAGE_KEY = 'miletracker-v1';
+const SCHEMA_VERSION = 1;
+let recoveryRequired = false;
+let originalData;
+
+function isRecord(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T12:00:00');
+  return Number.isFinite(date.getTime()) && localDate(date) === value;
+}
+
+function validateBackup(value) {
+  const positive = number => Number.isFinite(number) && number > 0;
+  const entries = (rows, check) => Array.isArray(rows) && rows.every(row =>
+    isRecord(row) && typeof row.id === 'string' && validDate(row.date) && check(row)
+  );
+  const optional = (key, check) => value[key] === undefined || check(value[key]);
+  const goals = (record, pattern) => isRecord(record) && Object.entries(record).every(
+    ([key, goal]) => pattern.test(key) && positive(goal)
+  );
+
+  return isRecord(value) &&
+    optional('schemaVersion', version => version === SCHEMA_VERSION) &&
+    entries(value.runs, row => positive(row.miles)) &&
+    goals(value.goals, /^\d{4}-(0[1-9]|1[0-2])$/) &&
+    optional('annualGoals', record => goals(record, /^\d{4}$/)) &&
+    optional('water', rows => entries(rows, row => positive(row.oz))) &&
+    optional('weights', rows => entries(rows, row => positive(row.lb))) &&
+    optional('workouts', rows => entries(rows, row =>
+      typeof row.type === 'string' && (row.minutes === 0 || positive(row.minutes))
+    )) &&
+    optional('waterGoal', goal => positive(goal) && goal <= 256) &&
+    optional('workoutGoal', positive) &&
+    window.validRoutineData(value);
+}
+
+function loadState() {
+  try {
+    originalData = localStorage.getItem(STORAGE_KEY);
+    if (originalData === null) return;
+    const saved = JSON.parse(originalData);
+    if (!validateBackup(saved)) throw new Error('Unsupported saved data');
+    state = saved;
+  } catch {
+    recoveryRequired = true;
+    setRecoveryMode(true);
+    $('status').textContent = 'Saved data could not be opened. Export a copy or restore a valid backup to resume logging.';
+  }
+}
+
+function setRecoveryMode(enabled) {
+  $('tabs').hidden = enabled;
+  document.querySelectorAll('.panel').forEach(panel => panel.hidden = enabled);
+  if (!enabled) tab('running');
+  $('export').disabled = enabled && originalData == null;
+}
+
+function persistState() {
+  if (recoveryRequired) return false;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    $('status').textContent = 'Could not save locally. Export a backup before closing.';
+    return false;
+  }
+}
+
+function exportBackup() {
+  const raw = recoveryRequired ? originalData : JSON.stringify(state);
+  if (raw == null) return;
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+  link.download = recoveryRequired ? 'my-fitness-recovery-backup.json' : 'my-fitness-backup.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+async function restoreBackup() {
+  const input = $('file');
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  let backup;
+  try {
+    backup = JSON.parse(await file.text());
+    if (!validateBackup(backup)) throw new Error('Invalid backup');
+  } catch {
+    $('status').textContent = 'This backup is invalid or uses an unsupported version.';
+    return;
+  }
+  if (!confirm('Replace current data with this backup?')) return;
+  const previous = state;
+  const wasInRecovery = recoveryRequired;
+  state = backup;
+  normalize();
+  recoveryRequired = false;
+  if (!persistState()) {
+    state = previous;
+    recoveryRequired = wasInRecovery;
+    $('status').textContent = 'Could not restore this backup to browser storage.';
+    return;
+  }
+  if (wasInRecovery) setRecoveryMode(false);
+  window.resetRoutineBuilder();
+  render();
+  renderExtras();
+  $('status').textContent = 'Backup restored.';
+}

@@ -1,0 +1,34 @@
+# QA and release plan
+
+Run `python scripts/check.py` for static checks. Set up Playwright with `npm ci` and `npx playwright install chromium webkit`, then run `npm test`. Use disposable browser profiles and synthetic backups for manual recovery tests.
+
+The browser suite exercises core logging and reload, running-only backup migration, invalid and unreadable data recovery, a partial circuit across reload, running mileage transfer, records, on-device username and offline logging. Chromium also exercises a simulated worker upgrade. Use an iPhone to check installation, standalone display, keyboard and touch behavior, and Airplane Mode.
+
+The v4 audit found that existing logs offer deletion and re-entry for corrections, and the exercise library shows category and equipment without expandable definitions. Detailed calendar, routine editing and broader accessibility scenarios remain in the manual checklist.
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| RUN-01 | Add 0.25 and 1.5 mi on same date | Total 1.75; goal/history correct; reload persists. |
+| RUN-02 | Change month/year, cross Dec/Jan | Correct period totals and goals. |
+| WAT-01 | Add 8, 12, 16 oz | 36 oz = 4.5 cups; deleting entry recalculates. |
+| WAT-02 | Change date/goal; invalid custom values | Date isolation; valid goal saved; invalid entries rejected. |
+| ROUT-01 | Build routine with strength, plank, lap, sprint; reorder/save/reopen | Correct order, units, sets and targets. |
+| ROUT-02 | Duplicate/edit/delete template after completion | History unchanged; schedule references handled safely. |
+| ROUT-03 | Add custom exercise, filter/search, reload | Custom exercise persists; identity stable. |
+| SES-01 | Start routine, enter actual weight/reps, complete set, reload | Actual results and progress restored; template unchanged. |
+| SES-02 | Circuit two rounds, multiple sets, finish partially/fully | Correct round/set counts and actual totals; intentional partial completion behavior. |
+| SES-03 | Finish lap and sprint, accept mileage transfer | Only completed running distance added once; correct conversion. |
+| SES-04 | Decline mileage transfer; double click finish; discard active session | No duplicate entries; discard confirmation; no unwanted mileage. |
+| TIMER-01 | Start rest, skip, restart, background/reopen | Countdown based on elapsed time; no negative values. |
+| PR-01 | Complete same exercise twice at different weights/reps | Previous results correct; records accurately labeled; deletion recalculates. |
+| CAL-01 | Schedule weekly for eight weeks across month boundary | Eight local-date occurrences; duplicate prevention; launch/remove works. |
+| WT-01 | Log several weights including same-date entries | Accurate trend/history and persistence. |
+| BACK-01 | Export state, import into clean profile | All features and active session restored. |
+| BACK-02 | Import invalid JSON or invalid nested state | Existing state preserved; clear error. |
+| MIG-01 | Restore older running-only and v2/v3 backups | Old records preserved; new fields initialized. |
+| PWA-01 | Online launch, install, airplane mode, reload/log | Offline shell and writes function; reconnect preserves state. |
+| PWA-02 | Upgrade deployed version at same URL | Updated assets coherent; existing data retained. |
+| UX-01 | iPhone portrait, keyboard, large text, touch and screen reader | No clipped controls; usable labels and focus. |
+
+## Release gate
+Run static check, automated regression suite once available, and manual smoke checks. Record commit/version, browser/device, pass/fail and known issues. Export before upgrades; bump cache version and verify asset list. Confirm deployment is authorized. Do not equate successful syntax checks with functional correctness.

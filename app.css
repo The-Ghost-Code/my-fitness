@@ -1,0 +1,69 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 50%;
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #e2e9e2;
+  color: #146b50;
+  font-weight: 650;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+main button, main input, main select, main summary {
+  min-height: 44px;
+}
+
+main input, main select {
+  font-size: 16px;
+}
+
+main input[type="checkbox"] {
+  min-height: auto;
+  width: 20px !important;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+main summary {
+  align-content: center;
+}
+
+main :focus-visible {
+  outline: 3px solid #146b50;
+  outline-offset: 3px;
+}
+
+#profile {
+  scroll-margin-top: 80px;
+}
+
+#profileStatus {
+  margin: 10px 0 0;
+}
+
+#profileStatus:empty {
+  margin: 0;
+}
+
+@media (max-width: 360px) {
+  main {
+    padding-inline: 12px;
+  }
+
+  main section {
+    padding-inline: 14px;
+  }
+}
