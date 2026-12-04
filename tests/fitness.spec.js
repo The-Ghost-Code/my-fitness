@@ -53,6 +53,7 @@ test('keeps all main destinations in view and makes room for controls at the bot
     ['Calendar', 'Calendar'], ['Routines', 'Routines'], ['Running', 'Running progress']
   ];
   await expect(nav.getByRole('button')).toHaveCount(screens.length);
+  await expect(nav.locator('.icon-running')).toHaveCSS('background-image', /linear-gradient/);
   for (const [label, heading] of screens) {
     const destination = nav.getByRole('button', { name: label, exact: true });
     await expect(destination).toBeInViewport({ ratio: 1 });

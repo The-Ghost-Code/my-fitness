@@ -150,9 +150,9 @@ details small { display: block; margin: 4px 0; }
   transform: rotate(40deg);
 }
 .icon-running {
-  background: linear-gradient(currentColor, currentColor) 2px bottom 3px / 4px 6px no-repeat,
-    linear-gradient(currentColor, currentColor) center bottom 3px / 4px 11px no-repeat,
-    linear-gradient(currentColor, currentColor) right 2px bottom 3px / 4px 16px no-repeat;
+  background: linear-gradient(currentColor, currentColor) 2px 12px / 4px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) 8px 7px / 4px 11px no-repeat,
+    linear-gradient(currentColor, currentColor) 14px 2px / 4px 16px no-repeat;
 }
 .icon-workout {
   background: linear-gradient(currentColor, currentColor) center / 16px 2px no-repeat;

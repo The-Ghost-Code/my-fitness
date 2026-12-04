@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'my-fitness:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v10';
+const CACHE = CACHE_PREFIX + 'v11';
 const ASSETS = [
   './', './index.html', './app.css', './storage.js', './tracker.js', './routines.js',
   './profile.js', './timer.js', './reminders.js', './supplement-catalog.js', './supplements.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'
