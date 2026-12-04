@@ -7,10 +7,11 @@ function syncReminderSettings() {
 function renderReminders() {
   const now = new Date();
   const date = localDate(now);
-  const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const time = localTime(now);
   const due = scheduled => !!scheduled && scheduled <= time;
   let waterMessage = '';
   let workoutMessage = '';
+  let supplementMessage = '';
   if (!recoveryRequired) {
     const total = state.water.filter(drink => drink.date === date).reduce((sum, drink) => sum + drink.oz, 0);
     const remaining = state.waterGoal - total;
@@ -26,10 +27,21 @@ function renderReminders() {
       plan.id !== state.activeRoutine?.scheduleId
     ).map(plan => state.routines.find(routine => routine.id === plan.routineId)?.name).filter(Boolean);
     if (names.length) workoutMessage = 'Workout reminder: ' + names.join(' · ');
+    const counts = new Map();
+    for (const entry of state.supplementLog) {
+      if (entry.date === date) counts.set(entry.shortcutId, (counts.get(entry.shortcutId) || 0) + 1);
+    }
+    const dueSupplements = state.supplementShortcuts.filter(product =>
+      (product.reminders || []).filter(due).length > (counts.get(product.id) || 0));
+    if (dueSupplements.length) supplementMessage = 'Supplement log reminder: ' +
+      dueSupplements.map(product => product.name).join(' · ');
   }
   const banner = $('reminderBanner');
-  banner.hidden = !waterMessage && !workoutMessage;
-  for (const [id, message] of [['waterReminderMessage', waterMessage], ['workoutReminderMessage', workoutMessage]]) {
+  banner.hidden = !waterMessage && !workoutMessage && !supplementMessage;
+  for (const [id, message] of [
+    ['waterReminderMessage', waterMessage], ['workoutReminderMessage', workoutMessage],
+    ['supplementReminderMessage', supplementMessage]
+  ]) {
     const output = $(id);
     if (output.textContent !== message) output.textContent = message;
   }
@@ -98,26 +110,48 @@ function foldCalendarLine(line) {
   return result;
 }
 
+function downloadCalendarEvents(events, filename) {
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Fitness//Reminders//EN'
+  ];
+  for (const event of events) {
+    const dateTime = event.date.replaceAll('-', '') + 'T' + event.time.replace(':', '') + '00';
+    const title = calendarText(event.title);
+    lines.push('BEGIN:VEVENT', 'UID:' + encodeURIComponent(event.id) + '@my-fitness',
+      'DTSTAMP:' + stamp, 'DTSTART:' + dateTime, 'DURATION:PT1M', 'TRANSP:TRANSPARENT');
+    if (event.daily) lines.push('RRULE:FREQ=DAILY');
+    lines.push('SUMMARY:' + title, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0S', 'DESCRIPTION:' + title,
+      'END:VALARM', 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  const contents = lines.map(foldCalendarLine).join('\r\n') + '\r\n';
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([contents], { type: 'text/calendar;charset=utf-8' }));
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 downloadAlert.onclick = () => {
   const plan = state.schedule.find(entry => entry.id === reminderPlanId);
   const time = reminderInput.value;
   if (!plan || !validTime(time)) return;
-  const dateTime = plan.date.replaceAll('-', '') + 'T' + time.replace(':', '') + '00';
-  const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
-  const title = calendarText('Workout: ' + reminderName);
-  const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My Fitness//Workout Reminder//EN',
-    'BEGIN:VEVENT', 'UID:' + encodeURIComponent(plan.id) + '@my-fitness',
-    'DTSTAMP:' + stamp, 'DTSTART:' + dateTime, 'DURATION:PT1M', 'TRANSP:TRANSPARENT',
-    'SUMMARY:' + title, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0S', 'DESCRIPTION:' + title,
-    'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'
-  ];
-  const contents = lines.map(foldCalendarLine).join('\r\n') + '\r\n';
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([contents], { type: 'text/calendar;charset=utf-8' }));
-  link.download = 'my-fitness-' + plan.date + '.ics';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  downloadCalendarEvents([{ id: plan.id, date: plan.date, time, title: 'Workout: ' + reminderName }],
+    'my-fitness-' + plan.date + '.ics');
+};
+
+$('downloadSupplementAlerts').onclick = () => {
+  const times = [...new Set(state.supplementShortcuts.flatMap(item => item.reminders || []))].sort();
+  if (!times.length) return;
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(now.getDate() + 1);
+  const events = times.map(time => ({
+    id: 'supplements-' + time, date: localDate(time > localTime(now) ? now : tomorrow),
+    time, title: 'Check your My Fitness supplement log', daily: true
+  }));
+  downloadCalendarEvents(events, 'my-fitness-supplement-reminders.ics');
 };
 
 syncReminderSettings();

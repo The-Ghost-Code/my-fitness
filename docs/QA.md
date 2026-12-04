@@ -30,6 +30,9 @@ The v4 audit found that existing logs offer deletion and re-entry for correction
 | WAT-03 | Log coffee, sparkling water and an energy drink | Each adds its full volume to the fluid total. Only still and sparkling water count in the separate water total. |
 | SUP-01 | Save a blend, log it, edit the serving and log again | Each entry preserves the serving used at the time. Removing the shortcut keeps the history. |
 | SUP-02 | Paste a list with duplicate products, log offline and undo | Blank servings are accepted, duplicates are skipped and undo removes only the last logged entry. Fluid totals stay unchanged. |
+| SUP-03 | Add catalog with an existing alias, log across two dates and press minus | Existing shortcut and serving are preserved, and minus changes only the selected product and date. |
+| SUP-04 | Set two reminder times, record a log and advance time | First reminder clears after logging. Second appears when due, and calendar export contains daily alerts. Verify import on iPhone. |
+| PRO-01 | Log protein for one date and move to a second date | Totals reflect only the selected date. |
 | WT-01 | Log several weights including same-date entries | Accurate trend/history and persistence. |
 | BACK-01 | Export state, import into clean profile | All features and active session restored. |
 | BACK-02 | Import invalid JSON or invalid nested state | Existing state preserved; clear error. |

@@ -254,8 +254,12 @@ details small { display: block; margin: 4px 0; }
 .entry > div { min-width: 0; overflow-wrap: anywhere; }
 .entry span { color: var(--muted); font-size: .875rem; }
 .supplement-buttons { display: grid; gap: 8px; }
-.supplement-button { display: block; width: 100%; min-height: 54px; text-align: left; overflow-wrap: anywhere; }
-.supplement-button small { display: block; color: inherit; font-weight: 500; margin-top: 3px; }
+.supplement-date { margin-bottom: 12px; }
+.supplement-row { display: flex; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
+.supplement-row div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.supplement-row small { display: block; }
+.supplement-row button { flex: 0 0 44px; padding: 0; font-size: 1.2rem; }
+.supplement-count { min-width: 1.5em; text-align: center; }
 #supplementList { margin-top: 8px; resize: vertical; }
 .exercise-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 10px 0; overflow-wrap: anywhere; }
 .exercise-card p { font-size: .9rem; margin: 6px 0; }

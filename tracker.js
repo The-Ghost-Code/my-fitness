@@ -8,6 +8,7 @@ const parseLocalDate = date => new Date(date + 'T12:00:00');
 const formatLocalTime = time => new Date('2000-01-01T' + time)
   .toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 const today = () => localDate(new Date());
+const localTime = now => String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 const fmt = number => Number(number.toFixed(2)).toLocaleString();
 const formatDuration = seconds => {
   const minutes = Math.floor(seconds / 60);
@@ -38,6 +39,7 @@ function normalize() {
   state.weights ??= [];
   state.supplementShortcuts ??= [];
   state.supplementLog ??= [];
+  state.proteinLog ??= [];
   state.annualGoals ??= {};
   state.waterGoal ??= 64;
   state.workoutGoal ??= 4;

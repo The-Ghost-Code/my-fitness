@@ -54,7 +54,7 @@ test('restores a legacy backup and leaves history intact when nested data is inv
   await page.locator('#file').setInputFiles(backup(legacy));
   await expect(page.locator('#status')).toHaveText('Backup restored.');
   expect(await stored(page)).toMatchObject({
-    ...legacy, schemaVersion: 4, routines: [], supplementShortcuts: [], supplementLog: []
+    ...legacy, schemaVersion: 5, routines: [], supplementShortcuts: [], supplementLog: [], proteinLog: []
   });
   const versionOne = { ...legacy, schemaVersion: 1, workouts: [
     { id: 'old-workout', date: '2025-12-31', type: 'Cycling', minutes: 18 }
@@ -86,7 +86,7 @@ test('retains unreadable local data until a valid backup is confirmed', async ({
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#file').setInputFiles(backup({ runs: [], goals: {} }));
   await expect(page.locator('#tabs')).toBeVisible();
-  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 4 });
+  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 5 });
 });
 
 test('resumes a circuit, keeps actual sets, and only transfers running mileage', async ({ page }) => {
@@ -344,6 +344,61 @@ test('adds several products, logs offline and undoes just the last entry', async
   expect(state.supplementLog[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(state.supplementLog[0].time).toMatch(/^\d{2}:\d{2}$/);
   expect(state.water).toEqual([]);
+});
+
+test('adds the product library without duplicating old names and adjusts only the selected day', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 4, 10) });
+  await openApp(page);
+  await page.getByRole('button', { name: 'Supplements', exact: true }).click();
+  await page.getByText('Manage shortcuts', { exact: true }).click();
+  await page.getByLabel('Add several products').fill('Orgain Creatine | my scoop');
+  await page.getByRole('button', { name: 'Add shortcuts', exact: true }).click();
+  await page.getByText('Product library and timing', { exact: true }).click();
+  await page.getByRole('button', { name: 'Add listed products' }).click();
+  expect((await stored(page)).supplementShortcuts).toHaveLength(10);
+  await expect(page.getByRole('button', { name: 'Log H2TAB Molecular Hydrogen', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Log Zeal Naturals Electrolyte Powder Recovery Drink with BCAAs', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Log Orgain Creatine/ })).toHaveCount(1);
+  const plus = page.getByRole('button', { name: /^Log Orgain Creatine/ });
+  const minus = page.getByRole('button', { name: 'Remove one Orgain Creatine on this day' });
+  await plus.click();
+  await page.getByRole('button', { name: 'Previous supplement day' }).click();
+  await expect(minus).toBeDisabled();
+  await plus.click();
+  await expect(page.locator('#supplementHistory')).toContainText('Time not recorded');
+  await minus.click();
+  await expect(minus).toBeDisabled();
+  await page.getByRole('button', { name: 'Next supplement day' }).click();
+  await expect(page.locator('#supplementHistory')).toContainText('my scoop');
+  expect((await stored(page)).supplementLog).toMatchObject([{ date: '2026-12-04' }]);
+});
+
+test('tracks protein by day and handles daily supplement reminders and calendar export', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 4, 10) });
+  await openApp(page);
+  await page.getByRole('button', { name: 'Supplements', exact: true }).click();
+  await page.getByRole('button', { name: 'Add supplement', exact: true }).click();
+  await page.getByLabel('Product name').fill('Sample blend');
+  await page.getByLabel('Daily reminder', { exact: true }).fill('09:00');
+  await page.getByLabel('Second reminder (optional)', { exact: true }).fill('18:00');
+  await page.getByRole('button', { name: 'Save shortcut' }).click();
+  await expect(page.locator('#supplementReminderMessage')).toContainText('Sample blend');
+  await page.getByRole('button', { name: 'Log Sample blend', exact: true }).click();
+  await expect(page.locator('#reminderBanner')).toBeHidden();
+  await page.clock.setSystemTime(new Date(2026, 11, 4, 18, 5));
+  await page.clock.fastForward(11000);
+  await expect(page.locator('#supplementReminderMessage')).toContainText('Sample blend');
+  await page.getByText('Supplement reminders', { exact: true }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download daily calendar alerts' }).click();
+  const file = await download;
+  expect(await readFile(await file.path(), 'utf8')).toContain('RRULE:FREQ=DAILY');
+  await page.getByLabel('Food or shake').fill('Shake');
+  await page.getByLabel('Protein (g)', { exact: true }).fill('25');
+  await page.getByRole('button', { name: 'Log protein', exact: true }).click();
+  await expect(page.locator('#proteinTotal')).toHaveText('25 g');
+  await page.getByRole('button', { name: 'Previous supplement day' }).click();
+  await expect(page.locator('#proteinTotal')).toHaveText('0 g');
 });
 
 test('transfers history by backup while the receiving profile keeps its own username', async ({ page, browser }) => {

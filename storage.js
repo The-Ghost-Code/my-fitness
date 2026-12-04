@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'miletracker-v1';
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const SUPPLEMENT_NAME_LIMIT = 100;
 const SUPPLEMENT_SERVING_LIMIT = 60;
 let recoveryRequired = false;
@@ -19,9 +19,13 @@ function validTime(value) {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
+function validLogName(name) {
+  return typeof name === 'string' && !!name.trim() && name.length <= SUPPLEMENT_NAME_LIMIT;
+}
+
 function validSupplementProduct(product) {
   return isRecord(product) && typeof product.id === 'string' &&
-    typeof product.name === 'string' && !!product.name.trim() && product.name.length <= SUPPLEMENT_NAME_LIMIT &&
+    validLogName(product.name) &&
     typeof product.serving === 'string' && product.serving.length <= SUPPLEMENT_SERVING_LIMIT;
 }
 
@@ -46,9 +50,15 @@ function validateBackup(value) {
     optional('waterReminders', reminders => isRecord(reminders) &&
       [reminders.noDrinks, reminders.belowGoal].every(time => time === undefined || validTime(time))) &&
     optional('supplementShortcuts', shortcuts => Array.isArray(shortcuts) &&
-      shortcuts.every(validSupplementProduct) && new Set(shortcuts.map(item => item.id)).size === shortcuts.length) &&
-    optional('supplementLog', log => entries(log, item => validSupplementProduct(item) && validTime(item.time) &&
+      shortcuts.every(item => validSupplementProduct(item) && (item.reminders === undefined ||
+        Array.isArray(item.reminders) && item.reminders.length <= 2 && item.reminders.every(validTime) &&
+        new Set(item.reminders).size === item.reminders.length)) &&
+      new Set(shortcuts.map(item => item.id)).size === shortcuts.length) &&
+    optional('supplementLog', log => entries(log, item => validSupplementProduct(item) && (item.time === '' || validTime(item.time)) &&
       typeof item.shortcutId === 'string') && new Set(log.map(item => item.id)).size === log.length) &&
+    optional('proteinLog', log => entries(log, item => validLogName(item.name) &&
+      positive(item.grams) && item.grams <= 500) && new Set(log.map(item => item.id)).size === log.length) &&
+    optional('proteinGoal', goal => Number.isInteger(goal) && goal >= 1 && goal <= 500) &&
     optional('weights', rows => entries(rows, row => positive(row.lb))) &&
     optional('workouts', rows => entries(rows, row =>
       typeof row.type === 'string' && (row.minutes === 0 || positive(row.minutes)) &&

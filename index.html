@@ -45,6 +45,7 @@
       <div id="reminderBanner" class="reminder-banner" aria-live="polite" hidden>
         <p id="waterReminderMessage"></p>
         <p id="workoutReminderMessage"></p>
+        <p id="supplementReminderMessage"></p>
       </div>
 
       <div id="water" class="panel" hidden>
@@ -91,13 +92,57 @@
             <h2 id="supplementLogTitle">Log a supplement</h2>
             <button id="newSupplement" aria-haspopup="dialog">Add supplement</button>
           </div>
+          <div class="row supplement-date">
+            <button class="alt nav" id="supplementPrev" aria-label="Previous supplement day">‹</button>
+            <input id="supplementDate" type="date" aria-label="Supplement and protein date" required>
+            <button class="alt nav" id="supplementNext" aria-label="Next supplement day">›</button>
+          </div>
           <div id="supplementButtons" class="supplement-buttons"></div>
           <p id="supplementNotice" class="notice" role="status"></p>
           <button id="undoSupplement" class="quiet" hidden>Undo last log</button>
         </section>
         <section>
-          <h2>History</h2>
+          <h2>Log for this day</h2>
           <div id="supplementHistory"></div>
+        </section>
+        <section>
+          <h2>Protein</h2>
+          <p><strong id="proteinTotal"></strong></p>
+          <form id="proteinForm">
+            <div class="row">
+              <div><label for="proteinFood">Food or shake</label><input id="proteinFood" maxlength="100" placeholder="Protein shake" required></div>
+              <div><label for="proteinGrams">Protein (g)</label><input id="proteinGrams" type="number" inputmode="decimal" min="0.1" max="500" step="0.1" required></div>
+            </div>
+            <button class="wide">Log protein</button>
+          </form>
+          <div id="proteinHistory" class="spaced"></div>
+          <details class="spaced">
+            <summary>Protein guide and goal</summary>
+            <p>Use the grams of protein per serving on the label, multiplied by the servings you had. Count food and shakes in your daily total.</p>
+            <a href="https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label" target="_blank" rel="noopener noreferrer">FDA guide to reading the label</a>
+            <p class="form-note"><a href="https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-Consumer/#protein" target="_blank" rel="noopener noreferrer">NIH guide to protein for training</a></p>
+            <form id="proteinGoalForm" class="spaced">
+              <label for="proteinGoal">Your daily protein goal in grams (optional)</label>
+              <div class="row"><input id="proteinGoal" type="number" inputmode="numeric" min="1" max="500" step="1"><button class="alt">Save protein goal</button></div>
+            </form>
+          </details>
+          <p id="proteinNotice" class="notice" role="status"></p>
+        </section>
+        <section>
+          <details id="supplementCatalogDetails">
+            <summary>Product library and timing</summary>
+            <p>Check the label on your package. Timing notes describe published directions, and reminders are optional.</p>
+            <button id="addSupplementCatalog" class="alt wide">Add listed products</button>
+            <p id="supplementCatalogNotice" class="notice" role="status"></p>
+            <div id="supplementCatalog"></div>
+          </details>
+        </section>
+        <section>
+          <details>
+            <summary>Supplement reminders</summary>
+            <p>In-app reminders show after your chosen time if the product is still due. For alerts while the app is closed, download recurring calendar alerts. Imported alerts repeat even after you log a dose.</p>
+            <button id="downloadSupplementAlerts" class="alt wide">Download daily calendar alerts</button>
+          </details>
         </section>
         <section>
           <details>
@@ -419,6 +464,11 @@
         <input id="supplementServing" maxlength="60" placeholder="1 scoop or 2 capsules">
       </div>
       <p class="form-note">Use one shortcut for the whole product, including blends.</p>
+      <div id="supplementTimingNote" class="form-note"></div>
+      <div class="row spaced">
+        <div><label for="supplementReminderOne">Daily reminder</label><input id="supplementReminderOne" type="time"></div>
+        <div><label for="supplementReminderTwo">Second reminder (optional)</label><input id="supplementReminderTwo" type="time"></div>
+      </div>
       <button class="wide">Save shortcut</button>
       <p id="supplementFormNotice" class="notice" role="status"></p>
     </form>
@@ -427,6 +477,7 @@
   <script src="tracker.js"></script>
   <script src="routines.js"></script>
   <script src="reminders.js"></script>
+  <script src="supplement-catalog.js"></script>
   <script src="supplements.js"></script>
   <script src="profile.js"></script>
   <script src="timer.js"></script>

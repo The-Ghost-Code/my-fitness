@@ -16,11 +16,12 @@ A personal, installable fitness tracker for iPhone and desktop browsers. Log wat
 - **Routines** holds reusable exercise plans. Create one or edit a starter. Choose **Plan** to open Calendar with that routine selected.
 - **Calendar** shows planned and completed workouts. Pick a date, plan a routine, then start it from that date's list. Finishing that session marks the plan complete.
 - **Timer** opens a countdown from any tracker screen. Tap 10 seconds, 30 seconds or one minute to start immediately, or enter your own minutes and seconds.
-- **Supplements** opens from Water. Save the product name and an optional usual serving, then tap the shortcut to record the date and time. Use one shortcut for a whole blend. Under **Manage shortcuts**, paste several product names, one per line, or add an optional serving with `Product name | Usual serving`. Supplement entries and drink entries are recorded separately.
+- **Supplements** opens from Water. Pick a date and tap **+** to log a product or **−** to remove its most recent entry on that date. The product library includes timing notes and label links. Add listed products at once, create a shortcut for a whole blend, or paste entries under **Manage shortcuts** using `Product name | Usual serving`. The **Protein** section totals grams from foods and shakes for the same date and supports an optional goal.
 
 ## Set reminders
 
 - In **Settings → Daily drink reminders**, set a time to check for an empty drink log, a time to check progress against your fluid goal, or both. My Fitness checks today's local log while the app is open and when you return to it.
+- In **Manage shortcuts**, edit a supplement to set up to two daily reminder times. Leave the times empty to turn them off. **Supplement reminders → Download daily calendar alerts** exports generic daily events for Apple Calendar, which repeat until you update or remove them in Calendar.
 - In **Calendar**, choose a reminder time when planning a workout, or use **Set reminder** on an existing plan. For an iPhone alert with My Fitness closed, choose **Download calendar alert** from the reminder dialog and import the `.ics` file into Apple Calendar. If the downloaded file doesn't offer Calendar, open it as an attachment in Apple Mail. Calendar manages the imported alert separately, so edit or remove it there if the plan changes.
 
 ## Move your data to another device
