@@ -28,6 +28,8 @@ The v4 audit found that existing logs offer deletion and re-entry for correction
 | REM-01 | Set and edit a planned workout reminder and export its event | Banner appears when due until the workout starts. The calendar file contains a local start time and display alarm. Verify import and lock-screen alert on iPhone. |
 | REM-02 | Set daily drink reminder times, log a drink, advance time and meet the goal | Empty-log check clears after logging. Below-goal check shows the deficit and clears at the goal. |
 | WAT-03 | Log coffee, sparkling water and an energy drink | Each adds its full volume to the fluid total. Only still and sparkling water count in the separate water total. |
+| SUP-01 | Save a blend, log it, edit the serving and log again | Each entry preserves the serving used at the time. Removing the shortcut keeps the history. |
+| SUP-02 | Paste a list with duplicate products, log offline and undo | Blank servings are accepted, duplicates are skipped and undo removes only the last logged entry. Fluid totals stay unchanged. |
 | WT-01 | Log several weights including same-date entries | Accurate trend/history and persistence. |
 | BACK-01 | Export state, import into clean profile | All features and active session restored. |
 | BACK-02 | Import invalid JSON or invalid nested state | Existing state preserved; clear error. |

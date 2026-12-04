@@ -48,7 +48,10 @@
       </div>
 
       <div id="water" class="panel" hidden>
-        <h1 tabindex="-1">Water</h1>
+        <div class="panel-heading">
+          <h1 tabindex="-1">Water</h1>
+          <button class="alt" data-tab="supplements">Supplements</button>
+        </div>
         <section>
     <h2>Fluid intake</h2>
     <div class="row"><button class="alt nav" id="waterPrev" aria-label="Previous day">‹</button><input id="waterDate" type="date" aria-label="Water date"><button class="alt nav" id="waterNext" aria-label="Next day">›</button></div>
@@ -78,6 +81,37 @@
     <h2>Drink history</h2>
     <div id="waterHistory"></div>
     </section>
+      </div>
+
+      <div id="supplements" class="panel" hidden>
+        <h1 tabindex="-1">Supplements</h1>
+        <button class="quiet" data-tab="water">‹ Back to water</button>
+        <section aria-labelledby="supplementLogTitle">
+          <div class="section-heading">
+            <h2 id="supplementLogTitle">Log a supplement</h2>
+            <button id="newSupplement" aria-haspopup="dialog">Add supplement</button>
+          </div>
+          <div id="supplementButtons" class="supplement-buttons"></div>
+          <p id="supplementNotice" class="notice" role="status"></p>
+          <button id="undoSupplement" class="quiet" hidden>Undo last log</button>
+        </section>
+        <section>
+          <h2>History</h2>
+          <div id="supplementHistory"></div>
+        </section>
+        <section>
+          <details>
+            <summary>Manage shortcuts</summary>
+            <div id="supplementShortcuts"></div>
+            <form id="supplementListForm" class="spaced">
+              <label for="supplementList">Add several products</label>
+              <p id="supplementListHint" class="form-note">Paste one name per line. Add an optional usual serving after a vertical bar, like “Amino blend | 1 scoop”.</p>
+              <textarea id="supplementList" rows="4" aria-describedby="supplementListHint" required></textarea>
+              <button class="alt wide">Add shortcuts</button>
+              <p id="supplementListNotice" class="notice" role="status"></p>
+            </form>
+          </details>
+        </section>
       </div>
 
       <div id="workouts" class="panel" hidden>
@@ -372,10 +406,28 @@
     <p class="form-note">Clear the time to turn the reminder off. For an alert while the app is closed, download the event and import it into Apple Calendar.</p>
     <button id="downloadWorkoutAlert" class="alt wide">Download calendar alert</button>
   </dialog>
+  <dialog id="supplementDialog" aria-labelledby="supplementDialogTitle">
+    <div class="timer-heading">
+      <h2 id="supplementDialogTitle">Add supplement</h2>
+      <form method="dialog"><button class="quiet">Cancel</button></form>
+    </div>
+    <form id="supplementForm">
+      <label for="supplementName">Product name</label>
+      <input id="supplementName" maxlength="100" autocomplete="off" required>
+      <div class="spaced">
+        <label for="supplementServing">Usual serving (optional)</label>
+        <input id="supplementServing" maxlength="60" placeholder="1 scoop or 2 capsules">
+      </div>
+      <p class="form-note">Use one shortcut for the whole product, including blends.</p>
+      <button class="wide">Save shortcut</button>
+      <p id="supplementFormNotice" class="notice" role="status"></p>
+    </form>
+  </dialog>
   <script src="storage.js"></script>
   <script src="tracker.js"></script>
   <script src="routines.js"></script>
   <script src="reminders.js"></script>
+  <script src="supplements.js"></script>
   <script src="profile.js"></script>
   <script src="timer.js"></script>
 </body>

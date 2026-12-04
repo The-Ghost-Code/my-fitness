@@ -1,7 +1,3 @@
-function formatReminderTime(time) {
-  return new Date('2000-01-01T' + time).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-}
-
 function syncReminderSettings() {
   $('noDrinksTime').value = state.waterReminders?.noDrinks || '';
   $('goalCheckTime').value = state.waterReminders?.belowGoal || '';

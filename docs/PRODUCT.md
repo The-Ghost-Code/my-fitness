@@ -9,6 +9,7 @@ One personal fitness app replacing separate paid trackers. Fast enough to use mi
 |---|---|
 | Running | Log date and positive miles manually; multiple runs per day; edit or delete mistakes (edit may need implementation); monthly/yearly totals and configurable goals; history and progress visualization. |
 | Water | One-tap plain water; custom volumes for still water, sparkling water, coffee, tea and energy drinks; fluid goal and separate water total; 8 US fl oz = one cup; browse dates and undo mistakes. |
+| Supplements | Save whole products with an optional usual serving. Log each with one tap, show timed history, undo mistakes and edit shortcuts independently of history. Allow pasting a list of product names. |
 | Workouts | Log past activities such as a bike ride or run with minutes and optional distance; start or resume routines separately; count running distance once and show weekly progress. |
 | Weight | Log dated pounds; view history and trends; correct mistakes. |
 | Exercise library | Search/filter built-in exercises by category; add custom exercises; stable IDs; expandable definitions. No pictures/videos at present. |

@@ -5,6 +5,8 @@ const localDate = date => {
   return date.getFullYear() + '-' + month + '-' + day;
 };
 const parseLocalDate = date => new Date(date + 'T12:00:00');
+const formatLocalTime = time => new Date('2000-01-01T' + time)
+  .toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 const today = () => localDate(new Date());
 const fmt = number => Number(number.toFixed(2)).toLocaleString();
 const formatDuration = seconds => {
@@ -34,6 +36,8 @@ function normalize() {
   state.water ??= [];
   state.workouts ??= [];
   state.weights ??= [];
+  state.supplementShortcuts ??= [];
+  state.supplementLog ??= [];
   state.annualGoals ??= {};
   state.waterGoal ??= 64;
   state.workoutGoal ??= 4;
@@ -53,12 +57,14 @@ function tab(name, focus = false) {
   if (recoveryRequired) name = 'settings';
   document.querySelectorAll('.panel').forEach(panel => { panel.hidden = panel.id !== name; });
   document.querySelectorAll('#tabs [data-tab]').forEach(button => {
-    const current = button.dataset.tab === name || button.dataset.tab === 'workouts' && name === 'running';
+    const current = button.dataset.tab === name || button.dataset.tab === 'workouts' && name === 'running' ||
+      button.dataset.tab === 'water' && name === 'supplements';
     button.classList.toggle('selected', current);
     if (current) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
   if (!recoveryRequired) renderExtras();
+  if (name === 'supplements') renderSupplements();
   if (focus) {
     window.scrollTo(0, 0);
     $(name).querySelector('h1').focus({ preventScroll: true });

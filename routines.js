@@ -268,7 +268,7 @@ function calendar() {
       shown.add(workout.id);
     } else {
       const status = !routine ? 'Routine was removed' :
-        plan.reminderTime ? 'Planned · Reminder at ' + formatReminderTime(plan.reminderTime) : 'Planned';
+        plan.reminderTime ? 'Planned · Reminder at ' + formatLocalTime(plan.reminderTime) : 'Planned';
       row.append(el('small', status, 'schedule-status'));
       const actions = el('div', null, 'exercise-actions');
       if (routine) actions.append(button(state.activeRoutine?.scheduleId === plan.id ? 'Resume' : 'Start',

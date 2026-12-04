@@ -16,6 +16,7 @@ A personal, installable fitness tracker for iPhone and desktop browsers. Log wat
 - **Routines** holds reusable exercise plans. Create one or edit a starter. Choose **Plan** to open Calendar with that routine selected.
 - **Calendar** shows planned and completed workouts. Pick a date, plan a routine, then start it from that date's list. Finishing that session marks the plan complete.
 - **Timer** opens a countdown from any tracker screen. Tap 10 seconds, 30 seconds or one minute to start immediately, or enter your own minutes and seconds.
+- **Supplements** opens from Water. Save the product name and an optional usual serving, then tap the shortcut to record the date and time. Use one shortcut for a whole blend. Under **Manage shortcuts**, paste several product names, one per line, or add an optional serving with `Product name | Usual serving`. Supplement entries and drink entries are recorded separately.
 
 ## Set reminders
 

@@ -32,7 +32,7 @@ section {
   border-radius: 22px;
   box-shadow: 0 4px 12px #14243b06;
 }
-button, input, select { font: inherit; min-height: 44px; }
+button, input, select, textarea { font: inherit; min-height: 44px; }
 button {
   padding: 10px 13px;
   border: 1px solid transparent;
@@ -48,7 +48,7 @@ button.quiet { background: transparent; color: var(--ink); }
 button.delete { background: transparent; color: var(--danger); padding-inline: 8px; }
 button:disabled { opacity: .5; cursor: default; }
 button[data-tab].selected:not(#tabs button) { border-color: var(--line); }
-input, select {
+input, select, textarea {
   display: block;
   width: 100%;
   min-width: 0;
@@ -96,6 +96,10 @@ details small { display: block; margin: 4px 0; }
 #tracker { padding-top: 22px; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
 .panel h1 { margin-bottom: 18px; }
 .panel h1:focus { outline: none; }
+.panel-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.panel-heading { margin-bottom: 18px; }
+.panel-heading h1, .section-heading h2 { margin: 0; }
+.section-heading { margin-bottom: 12px; }
 
 #tabs {
   display: grid;
@@ -249,6 +253,10 @@ details small { display: block; margin: 4px 0; }
 .entry { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 10px 0; }
 .entry > div { min-width: 0; overflow-wrap: anywhere; }
 .entry span { color: var(--muted); font-size: .875rem; }
+.supplement-buttons { display: grid; gap: 8px; }
+.supplement-button { display: block; width: 100%; min-height: 54px; text-align: left; overflow-wrap: anywhere; }
+.supplement-button small { display: block; color: inherit; font-weight: 500; margin-top: 3px; }
+#supplementList { margin-top: 8px; resize: vertical; }
 .exercise-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 10px 0; overflow-wrap: anywhere; }
 .exercise-card p { font-size: .9rem; margin: 6px 0; }
 .exercise-actions, .library-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }

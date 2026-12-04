@@ -10,6 +10,7 @@ Static HTML/CSS/JavaScript; no dependencies or build system. Root is the deploya
 | profile.js | Welcome screen, optional device-local username and service-worker registration. |
 | timer.js | Standalone countdown using a local expiry timestamp. |
 | reminders.js | Local reminder checks, workout reminder settings and iCalendar export. |
+| supplements.js | Product shortcuts, list setup and local intake history. |
 | routines.js | Exercise library, routine builder, sessions, circuits, records, schedule, elapsed workout clock and post-set rest. Extends base normalize/render functions. |
 | manifest.webmanifest | App identity, scope/start URL, standalone display, icon declarations. |
 | sw.js | Versioned, scope-specific precache for the app shell. |
@@ -23,6 +24,8 @@ Routine items contain exercise identity, name, sets, amount, unit and weight. Se
 Schema version 2 added optional workout fields `distanceMiles`, `runId`, and `scheduleId`, and optional `scheduleId` on an active workout. When logging a run with distance, `runId` links its workout and mileage records. A planned workout carries its calendar entry ID from start to completion. Unsupported versions and malformed records are rejected before storage is replaced. Unreadable stored data remains available for export until a confirmed restore. The username and quick timer use local keys `my-fitness-username` and `my-fitness-quick-timer`. Fitness backups transfer the data stored under `miletracker-v1`.
 
 Schema version 3 adds optional `kind` on drink entries, `reminderTime` on plans, and `waterReminders` on the root state. Older entries without a kind count as plain water. Existing backups are normalized to the current version on load or restore. Missing reminder times leave checks off. Check times use the device's local clock. The workout clock reuses the session's existing start timestamp. The iCalendar export creates an independent alert in whichever calendar imports it.
+
+Schema version 4 adds optional `supplementShortcuts` and `supplementLog` collections. Older backups receive empty collections. Each entry snapshots the name and serving with a local date and time, so edits and removals of shortcuts leave the history intact. Both collections stay on the current device and are included in fitness backups.
 
 ## Proposed architecture, not implemented
 Gradually extract pure modules for date/unit conversion, exercise catalog, domain models, derived metrics and UI rendering. Prefer simple vanilla JS until a clear need for a framework. Add migration fixtures for any future schema change and preserve the original storage key. Consider IndexedDB if storage requirements justify it.

@@ -53,7 +53,9 @@ test('restores a legacy backup and leaves history intact when nested data is inv
   const legacy = { runs: [{ id: 'old-run', date: '2025-12-31', miles: 2.1 }], goals: { '2025-12': 20 } };
   await page.locator('#file').setInputFiles(backup(legacy));
   await expect(page.locator('#status')).toHaveText('Backup restored.');
-  expect(await stored(page)).toMatchObject({ ...legacy, schemaVersion: 3, routines: [] });
+  expect(await stored(page)).toMatchObject({
+    ...legacy, schemaVersion: 4, routines: [], supplementShortcuts: [], supplementLog: []
+  });
   const versionOne = { ...legacy, schemaVersion: 1, workouts: [
     { id: 'old-workout', date: '2025-12-31', type: 'Cycling', minutes: 18 }
   ] };
@@ -65,7 +67,8 @@ test('restores a legacy backup and leaves history intact when nested data is inv
     { ...legacy, workouts: [{ id: 'bad', date: '2025-02-28', type: 'Strength', minutes: 1, results: {} }] },
     { ...legacy, schemaVersion: 42 },
     { ...legacy, waterReminders: { noDrinks: '25:00' } },
-    { ...legacy, water: [{ id: 'bad-drink', date: '2025-02-28', oz: 8, kind: 'unknown' }] }
+    { ...legacy, water: [{ id: 'bad-drink', date: '2025-02-28', oz: 8, kind: 'unknown' }] },
+    { ...legacy, supplementLog: [{ id: 'bad-dose', shortcutId: 'blend', date: '2025-02-28', time: '25:00', name: 'Blend', serving: '' }] }
   ]) {
     await page.locator('#file').setInputFiles(backup(malformed));
     await expect(page.locator('#status')).toContainText('invalid or uses an unsupported version');
@@ -83,7 +86,7 @@ test('retains unreadable local data until a valid backup is confirmed', async ({
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#file').setInputFiles(backup({ runs: [], goals: {} }));
   await expect(page.locator('#tabs')).toBeVisible();
-  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 3 });
+  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 4 });
 });
 
 test('resumes a circuit, keeps actual sets, and only transfers running mileage', async ({ page }) => {
@@ -300,9 +303,57 @@ test('sets and edits a scheduled workout reminder and exports a calendar alarm',
   await expect(page.locator('#reminderBanner')).toBeHidden();
 });
 
+test('logs a blend with one tap and keeps its previous serving after editing or removal', async ({ page }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: 'Supplements', exact: true }).click();
+  await page.getByRole('button', { name: 'Add supplement', exact: true }).click();
+  await page.getByLabel('Product name').fill('Amino blend');
+  await page.getByLabel('Usual serving (optional)').fill('1 scoop');
+  await page.getByRole('button', { name: 'Save shortcut' }).click();
+  await page.getByRole('button', { name: /^Log Amino blend/ }).click();
+  await expect(page.locator('#supplementHistory')).toContainText('Amino blend · 1 scoop');
+  await page.getByText('Manage shortcuts', { exact: true }).click();
+  await page.getByRole('button', { name: 'Edit Amino blend' }).click();
+  await page.getByLabel('Usual serving (optional)').fill('½ scoop');
+  await page.getByRole('button', { name: 'Save shortcut' }).click();
+  await page.getByRole('button', { name: /^Log Amino blend/ }).click();
+  await expect(page.locator('#supplementHistory')).toContainText('Amino blend · ½ scoop');
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Remove shortcut for Amino blend' }).click();
+  await expect(page.getByRole('button', { name: /^Log Amino blend/ })).toHaveCount(0);
+  await expect(page.locator('#supplementHistory')).toContainText('Amino blend · 1 scoop');
+  expect((await stored(page)).supplementLog.map(item => item.serving)).toEqual(['1 scoop', '½ scoop']);
+});
+
+test('adds several products, logs offline and undoes just the last entry', async ({ page, context }) => {
+  await openApp(page);
+  await page.getByRole('button', { name: 'Supplements', exact: true }).click();
+  await page.getByText('Manage shortcuts', { exact: true }).click();
+  await page.getByLabel('Add several products').fill('Creatine | 1 scoop\nMultivitamin\ncreatine | ¾ scoop');
+  await page.getByRole('button', { name: 'Add shortcuts' }).click();
+  await expect(page.locator('#supplementListNotice')).toHaveText('Added 2 shortcuts. Skipped 1 duplicate.');
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('button', { name: 'Supplements', exact: true }).click();
+  await page.getByRole('button', { name: /^Log Creatine/ }).click();
+  await page.getByRole('button', { name: 'Log Multivitamin', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo last log' }).click();
+  const state = await stored(page);
+  expect(state.supplementLog).toMatchObject([{ name: 'Creatine', serving: '1 scoop' }]);
+  expect(state.supplementLog[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(state.supplementLog[0].time).toMatch(/^\d{2}:\d{2}$/);
+  expect(state.water).toEqual([]);
+});
+
 test('transfers history by backup while the receiving profile keeps its own username', async ({ page, browser }) => {
   await openApp(page);
   await page.locator('[data-oz="12"]').click();
+  await page.getByRole('button', { name: 'Supplements', exact: true }).click();
+  await page.getByRole('button', { name: 'Add supplement', exact: true }).click();
+  await page.getByLabel('Product name').fill('Pre-workout blend');
+  await page.getByRole('button', { name: 'Save shortcut' }).click();
+  await page.getByRole('button', { name: 'Log Pre-workout blend', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export backup' }).click();
@@ -322,6 +373,9 @@ test('transfers history by backup while the receiving profile keeps its own user
     await expect(receiver.locator('#profileName')).toHaveText('Username: Phone');
     await receiver.getByRole('button', { name: 'Water', exact: true }).click();
     await expect(receiver.locator('#waterTotal')).toHaveText('12 / 64 oz');
+    await receiver.getByRole('button', { name: 'Supplements', exact: true }).click();
+    await expect(receiver.getByRole('button', { name: 'Log Pre-workout blend', exact: true })).toBeVisible();
+    await expect(receiver.locator('#supplementHistory')).toContainText('Pre-workout blend');
   } finally {
     await receivingDevice.close();
   }

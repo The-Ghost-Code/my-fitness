@@ -1,5 +1,7 @@
 const STORAGE_KEY = 'miletracker-v1';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
+const SUPPLEMENT_NAME_LIMIT = 100;
+const SUPPLEMENT_SERVING_LIMIT = 60;
 let recoveryRequired = false;
 let originalData;
 
@@ -17,6 +19,12 @@ function validTime(value) {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
+function validSupplementProduct(product) {
+  return isRecord(product) && typeof product.id === 'string' &&
+    typeof product.name === 'string' && !!product.name.trim() && product.name.length <= SUPPLEMENT_NAME_LIMIT &&
+    typeof product.serving === 'string' && product.serving.length <= SUPPLEMENT_SERVING_LIMIT;
+}
+
 function validateBackup(value) {
   const positive = number => Number.isFinite(number) && number > 0;
   const entries = (rows, check) => Array.isArray(rows) && rows.every(row =>
@@ -28,7 +36,7 @@ function validateBackup(value) {
   );
 
   return isRecord(value) &&
-    optional('schemaVersion', version => [1, 2, SCHEMA_VERSION].includes(version)) &&
+    optional('schemaVersion', version => Number.isInteger(version) && version >= 1 && version <= SCHEMA_VERSION) &&
     entries(value.runs, row => positive(row.miles)) &&
     goals(value.goals, /^\d{4}-(0[1-9]|1[0-2])$/) &&
     optional('annualGoals', record => goals(record, /^\d{4}$/)) &&
@@ -37,6 +45,10 @@ function validateBackup(value) {
     )) &&
     optional('waterReminders', reminders => isRecord(reminders) &&
       [reminders.noDrinks, reminders.belowGoal].every(time => time === undefined || validTime(time))) &&
+    optional('supplementShortcuts', shortcuts => Array.isArray(shortcuts) &&
+      shortcuts.every(validSupplementProduct) && new Set(shortcuts.map(item => item.id)).size === shortcuts.length) &&
+    optional('supplementLog', log => entries(log, item => validSupplementProduct(item) && validTime(item.time) &&
+      typeof item.shortcutId === 'string') && new Set(log.map(item => item.id)).size === log.length) &&
     optional('weights', rows => entries(rows, row => positive(row.lb))) &&
     optional('workouts', rows => entries(rows, row =>
       typeof row.type === 'string' && (row.minutes === 0 || positive(row.minutes)) &&
