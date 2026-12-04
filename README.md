@@ -11,11 +11,16 @@ A personal, installable fitness tracker for iPhone and desktop browsers. Log wat
 
 ## Use the app
 
-- **Water** records drinks in US fluid ounces, displays the cup equivalent, and tracks your daily goal.
-- **Workouts** lets you record something you already did, such as a bike ride or run, or start a saved routine and record each set. Running distance entered while logging a run counts toward running progress.
+- **Water** logs plain water with the quick buttons. Choose a drink to log sparkling water, coffee, tea or an energy drink. Each counts by volume toward the fluid goal, with a separate total for still and sparkling water.
+- **Workouts** lets you record something you already did, such as a bike ride or run, or start a saved routine. An elapsed clock starts with the routine and resumes after reopening. Running distance entered while logging a run counts toward running progress.
 - **Routines** holds reusable exercise plans. Create one or edit a starter. Choose **Plan** to open Calendar with that routine selected.
 - **Calendar** shows planned and completed workouts. Pick a date, plan a routine, then start it from that date's list. Finishing that session marks the plan complete.
-- **Timer** opens a countdown from any tracker screen. The 10-second, 30-second, and one-minute buttons start immediately. The app shows when time is up. The timer does not send background alerts.
+- **Timer** opens a countdown from any tracker screen. Tap 10 seconds, 30 seconds or one minute to start immediately, or enter your own minutes and seconds.
+
+## Set reminders
+
+- In **Settings → Daily drink reminders**, set a time to check for an empty drink log, a time to check progress against your fluid goal, or both. My Fitness checks today's local log while the app is open and when you return to it.
+- In **Calendar**, choose a reminder time when planning a workout, or use **Set reminder** on an existing plan. For an iPhone alert with My Fitness closed, choose **Download calendar alert** from the reminder dialog and import the `.ics` file into Apple Calendar. If the downloaded file doesn't offer Calendar, open it as an attachment in Apple Mail. Calendar manages the imported alert separately, so edit or remove it there if the plan changes.
 
 ## Move your data to another device
 

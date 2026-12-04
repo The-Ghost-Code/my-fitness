@@ -35,7 +35,8 @@ window.validRoutineData = state => {
       string(exercise.equipment) && categories.includes(exercise.category) &&
       units.includes(exercise.unit) && finitePositive(exercise.amount))) &&
     (state.schedule === undefined || arrayOf(state.schedule, entry =>
-      isRecord(entry) && string(entry.id) && string(entry.routineId) && string(entry.name) && validDate(entry.date))) &&
+      isRecord(entry) && string(entry.id) && string(entry.routineId) && string(entry.name) && validDate(entry.date) &&
+      (entry.reminderTime === undefined || validTime(entry.reminderTime)))) &&
     (state.workouts === undefined || state.workouts.every(workout)) &&
     (active == null || routine(active) && counts(active.done, active.items) &&
       results(active.results, active.items) && optionalNumber(active.started, 0) &&
@@ -161,7 +162,7 @@ $('finishRoutine').onclick = () => {
   }
   const workout = {
     id: uid(), date: today(), type: session.name,
-    minutes: Math.max(1, Math.round((Date.now() - (session.started || Date.now())) / 60000)),
+    minutes: Math.max(1, Math.round(workoutElapsedMs(session) / 60000)),
     routineItems: clone(session.items), completedSets: [...session.done], results: clone(session.results || []), loggedMiles
   };
   if (session.scheduleId) workout.scheduleId = session.scheduleId;
@@ -177,7 +178,7 @@ $('discardRoutine').onclick = () => {
   save();
 };
 
-const oldRender=renderExtras;renderExtras=function(){oldRender();renderSaved();calendar();records();timer();let root=$('workoutHistory');let history=sorted(state.workouts);Array.from(root.children).forEach((row,i)=>{let r=history[i];if(!r||!Array.isArray(r.routineItems)||!Array.isArray(r.completedSets))return;let details=el('details');details.append(el('summary','Session details'));r.routineItems.forEach((x,j)=>details.append(el('small',`${x.name}: ${r.completedSets[j]||0}/${x.sets} sets · ${x.amount} ${x.unit}${x.weight?' · '+x.weight+' lb':''}`)));(r.results||[]).forEach((sets,j)=>(sets||[]).forEach((v,k)=>{if(v)details.append(el('small',`${r.routineItems[j].name} set ${k+1}: ${v.amount} ${r.routineItems[j].unit} · ${v.weight} lb`))}));row.firstChild.append(details)})};
+const oldRender=renderExtras;renderExtras=function(){oldRender();renderSaved();calendar();records();timer();renderReminders();let root=$('workoutHistory');let history=sorted(state.workouts);Array.from(root.children).forEach((row,i)=>{let r=history[i];if(!r||!Array.isArray(r.routineItems)||!Array.isArray(r.completedSets))return;let details=el('details');details.append(el('summary','Session details'));r.routineItems.forEach((x,j)=>details.append(el('small',`${x.name}: ${r.completedSets[j]||0}/${x.sets} sets · ${x.amount} ${x.unit}${x.weight?' · '+x.weight+' lb':''}`)));(r.results||[]).forEach((sets,j)=>(sets||[]).forEach((v,k)=>{if(v)details.append(el('small',`${r.routineItems[j].name} set ${k+1}: ${v.amount} ${r.routineItems[j].unit} · ${v.weight} lb`))}));row.firstChild.append(details)})};
 function actualTotal(r,x,i){return Array.from({length:r.done[i]},(_,j)=>r.results?.[i]?.[j]?.amount??x.amount).reduce((a,b)=>a+b,0)}
 function runningMiles(session) {
   const milesPerUnit = { mi: 1, m: 1 / 1609.344, yards: 1 / 1760 };
@@ -266,10 +267,13 @@ function calendar() {
       row.append(el('small', completion, 'schedule-status'));
       shown.add(workout.id);
     } else {
-      row.append(el('small', routine ? 'Planned' : 'Routine was removed', 'schedule-status'));
+      const status = !routine ? 'Routine was removed' :
+        plan.reminderTime ? 'Planned · Reminder at ' + formatReminderTime(plan.reminderTime) : 'Planned';
+      row.append(el('small', status, 'schedule-status'));
       const actions = el('div', null, 'exercise-actions');
       if (routine) actions.append(button(state.activeRoutine?.scheduleId === plan.id ? 'Resume' : 'Start',
-        () => start(routine, plan), ''));
+        () => start(routine, plan), ''),
+      button(plan.reminderTime ? 'Edit reminder' : 'Set reminder', () => editWorkoutReminder(plan, routine)));
       actions.append(button('Remove plan', () => {
         state.schedule = state.schedule.filter(entry => entry.id !== plan.id);
         save();
@@ -296,6 +300,7 @@ $('scheduleForm').onsubmit = event => {
   const routine = state.routines.find(item => item.id === $('scheduleRoutine').value);
   const date = $('scheduleDate').value;
   if (!routine || !validDate(date)) return;
+  const reminderTime = $('scheduleReminder').value;
   let added = 0;
   const weeks = $('scheduleRepeat').checked ? 8 : 1;
   for (let week = 0; week < weeks; week++) {
@@ -303,7 +308,9 @@ $('scheduleForm').onsubmit = event => {
     occurrence.setDate(occurrence.getDate() + 7 * week);
     const key = localDate(occurrence);
     if (state.schedule.some(item => item.date === key && item.routineId === routine.id)) continue;
-    state.schedule.push({ id: uid(), routineId: routine.id, name: routine.name, date: key });
+    const plan = { id: uid(), routineId: routine.id, name: routine.name, date: key };
+    if (validTime(reminderTime)) plan.reminderTime = reminderTime;
+    state.schedule.push(plan);
     added++;
   }
   if (added && !save()) return;
@@ -317,6 +324,18 @@ for (const [id, delta] of [['calendarPrev', -1], ['calendarNext', 1]]) {
   };
 }
 
-function timer(){let r=state.activeRoutine;if(!r)return;let sec=Math.max(0,Math.ceil(((r.restUntil||0)-Date.now())/1000));$('restClock').textContent=sec?`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`:'Ready'}
+function workoutElapsedMs(session) {
+  return session.started ? Math.max(0, Date.now() - session.started) : 0;
+}
+
+function timer() {
+  const session = state.activeRoutine;
+  if (!session) return;
+  const elapsed = formatDuration(Math.floor(workoutElapsedMs(session) / 1000));
+  const remaining = Math.max(0, Math.ceil(((session.restUntil || 0) - Date.now()) / 1000));
+  const rest = remaining ? formatDuration(remaining) : 'Ready';
+  if ($('sessionClock').textContent !== elapsed) $('sessionClock').textContent = elapsed;
+  if ($('restClock').textContent !== rest) $('restClock').textContent = rest;
+}
 $('restStart').onclick=()=>{if(state.activeRoutine){state.activeRoutine.restUntil=Date.now()+1000*(state.activeRoutine.rest??60);save()}};$('restSkip').onclick=()=>{if(state.activeRoutine){state.activeRoutine.restUntil=0;save()}};setInterval(timer,250);renderStarters();if(!recoveryRequired)render();
 })();

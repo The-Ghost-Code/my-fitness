@@ -5,7 +5,7 @@ const path = require('node:path');
 const files = new Map([
   ['index.html', 'text/html'], ['app.css', 'text/css'],
   ['storage.js', 'text/javascript'], ['tracker.js', 'text/javascript'], ['routines.js', 'text/javascript'],
-  ['profile.js', 'text/javascript'], ['timer.js', 'text/javascript'], ['sw.js', 'text/javascript'],
+  ['profile.js', 'text/javascript'], ['timer.js', 'text/javascript'], ['reminders.js', 'text/javascript'], ['sw.js', 'text/javascript'],
   ['manifest.webmanifest', 'application/manifest+json'],
   ['icon-192.png', 'image/png'], ['icon-512.png', 'image/png']
 ]);

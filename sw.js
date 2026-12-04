@@ -1,8 +1,8 @@
 const CACHE_PREFIX = 'my-fitness:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v6';
+const CACHE = CACHE_PREFIX + 'v7';
 const ASSETS = [
   './', './index.html', './app.css', './storage.js', './tracker.js', './routines.js',
-  './profile.js', './timer.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'
+  './profile.js', './timer.js', './reminders.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];
 const assetUrls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 

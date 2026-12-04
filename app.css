@@ -262,6 +262,12 @@ details small { display: block; margin: 4px 0; }
 #routineBuilder, #activeSession { scroll-margin-top: calc(74px + env(safe-area-inset-top, 0px)); }
 .builder-actions { margin-top: 14px; }
 .rest-clock { font-size: 1.8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.elapsed-workout { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.elapsed-workout strong { font-size: 1.45rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.reminder-banner { background: var(--blue-soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px 15px; margin-bottom: 16px; }
+.reminder-banner p { color: var(--ink); margin: 0; }
+.reminder-banner p:empty { display: none; }
+.reminder-banner p:not(:empty) + p:not(:empty) { margin-top: 6px; }
 #sessionItems { margin-top: 12px; }
 
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; margin: 12px 0; }

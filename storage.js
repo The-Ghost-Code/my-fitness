@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'miletracker-v1';
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 let recoveryRequired = false;
 let originalData;
 
@@ -13,6 +13,10 @@ function validDate(value) {
   return Number.isFinite(date.getTime()) && localDate(date) === value;
 }
 
+function validTime(value) {
+  return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
 function validateBackup(value) {
   const positive = number => Number.isFinite(number) && number > 0;
   const entries = (rows, check) => Array.isArray(rows) && rows.every(row =>
@@ -24,11 +28,15 @@ function validateBackup(value) {
   );
 
   return isRecord(value) &&
-    optional('schemaVersion', version => version === 1 || version === SCHEMA_VERSION) &&
+    optional('schemaVersion', version => [1, 2, SCHEMA_VERSION].includes(version)) &&
     entries(value.runs, row => positive(row.miles)) &&
     goals(value.goals, /^\d{4}-(0[1-9]|1[0-2])$/) &&
     optional('annualGoals', record => goals(record, /^\d{4}$/)) &&
-    optional('water', rows => entries(rows, row => positive(row.oz))) &&
+    optional('water', rows => entries(rows, row =>
+      positive(row.oz) && (row.kind === undefined || typeof row.kind === 'string' && Object.hasOwn(drinkNames, row.kind))
+    )) &&
+    optional('waterReminders', reminders => isRecord(reminders) &&
+      [reminders.noDrinks, reminders.belowGoal].every(time => time === undefined || validTime(time))) &&
     optional('weights', rows => entries(rows, row => positive(row.lb))) &&
     optional('workouts', rows => entries(rows, row =>
       typeof row.type === 'string' && (row.minutes === 0 || positive(row.minutes)) &&
@@ -58,6 +66,7 @@ function loadState() {
 function setRecoveryMode(enabled) {
   $('tabs').hidden = enabled;
   $('otherTrackers').hidden = enabled;
+  $('reminderSettings').hidden = enabled;
   if (enabled) tab('settings');
   $('export').disabled = enabled && originalData == null;
 }
@@ -112,6 +121,7 @@ async function restoreBackup() {
   }
   if (wasInRecovery) setRecoveryMode(false);
   window.resetRoutineBuilder();
+  syncReminderSettings();
   render();
   renderExtras();
   $('status').textContent = 'Backup restored.';

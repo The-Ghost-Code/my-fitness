@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { readFile } = require('node:fs/promises');
 
 const app = '/my-fitness/';
 const key = 'miletracker-v1';
@@ -25,7 +26,7 @@ test('logs runs, water, workouts and weight and retains them after reload', asyn
   await expect(page.locator('#total')).toHaveText('1.75');
   await page.getByRole('button', { name: 'Water', exact: true }).click();
   for (const amount of [8, 12, 16]) await page.locator(`[data-oz="${amount}"]`).click();
-  await expect(page.locator('#waterCups')).toHaveText('4.5 cups of water');
+  await expect(page.locator('#waterCups')).toHaveText('4.5 cups of fluid');
   await page.getByRole('button', { name: 'Workouts', exact: true }).click();
   await page.locator('#minutes').fill('20');
   await page.locator('#workoutForm button').click();
@@ -52,7 +53,7 @@ test('restores a legacy backup and leaves history intact when nested data is inv
   const legacy = { runs: [{ id: 'old-run', date: '2025-12-31', miles: 2.1 }], goals: { '2025-12': 20 } };
   await page.locator('#file').setInputFiles(backup(legacy));
   await expect(page.locator('#status')).toHaveText('Backup restored.');
-  expect(await stored(page)).toMatchObject({ ...legacy, schemaVersion: 2, routines: [] });
+  expect(await stored(page)).toMatchObject({ ...legacy, schemaVersion: 3, routines: [] });
   const versionOne = { ...legacy, schemaVersion: 1, workouts: [
     { id: 'old-workout', date: '2025-12-31', type: 'Cycling', minutes: 18 }
   ] };
@@ -62,7 +63,9 @@ test('restores a legacy backup and leaves history intact when nested data is inv
     { ...legacy, schedule: {} },
     { ...legacy, runs: [{ id: 'bad', date: '2025-02-30', miles: 4 }] },
     { ...legacy, workouts: [{ id: 'bad', date: '2025-02-28', type: 'Strength', minutes: 1, results: {} }] },
-    { ...legacy, schemaVersion: 42 }
+    { ...legacy, schemaVersion: 42 },
+    { ...legacy, waterReminders: { noDrinks: '25:00' } },
+    { ...legacy, water: [{ id: 'bad-drink', date: '2025-02-28', oz: 8, kind: 'unknown' }] }
   ]) {
     await page.locator('#file').setInputFiles(backup(malformed));
     await expect(page.locator('#status')).toContainText('invalid or uses an unsupported version');
@@ -80,7 +83,7 @@ test('retains unreadable local data until a valid backup is confirmed', async ({
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#file').setInputFiles(backup({ runs: [], goals: {} }));
   await expect(page.locator('#tabs')).toBeVisible();
-  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 2 });
+  expect(await stored(page)).toMatchObject({ runs: [], goals: {}, schemaVersion: 3 });
 });
 
 test('resumes a circuit, keeps actual sets, and only transfers running mileage', async ({ page }) => {
@@ -219,6 +222,82 @@ test('starts, ends, restarts and expires a preset countdown across reload', asyn
   await expect(page.locator('#timerStatus')).toHaveText('Time’s up');
   await dialog.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.locator('#timerClock')).toHaveText('0:10');
+});
+
+test('starts an elapsed workout clock while the custom countdown remains independent', async ({ page }) => {
+  await page.clock.install();
+  await openApp(page);
+  await page.getByRole('button', { name: 'Routines', exact: true }).click();
+  await page.getByRole('button', { name: 'Use Bodyweight Basics' }).click();
+  await page.getByRole('button', { name: 'Save routine' }).click();
+  await page.locator('#savedRoutines').getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('#sessionClock')).toHaveText(/^0:0[01]$/);
+  await page.locator('#openTimer').click();
+  const dialog = page.getByRole('dialog', { name: 'Quick timer' });
+  await dialog.getByLabel('Minutes', { exact: true }).fill('2');
+  await dialog.getByLabel('Seconds', { exact: true }).fill('15');
+  await dialog.getByRole('button', { name: 'Start custom timer', exact: true }).click();
+  await expect(page.locator('#timerClock')).toHaveText('2:15');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await page.clock.fastForward(90000);
+  await page.reload();
+  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
+  await expect(page.locator('#sessionClock')).toHaveText(/^1:3[0-5]$/);
+  await page.locator('#openTimer').click();
+  await expect(page.locator('#timerClock')).toHaveText(/^0:4[0-5]$/);
+  await dialog.getByRole('button', { name: 'Restart', exact: true }).click();
+  await expect(page.locator('#timerClock')).toHaveText('2:15');
+});
+
+test('checks daily fluid reminders and counts typed drinks at their recorded volume', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 4, 10) });
+  await openApp(page);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.locator('#noDrinksTime').fill('09:00');
+  await page.locator('#goalCheckTime').fill('20:00');
+  await page.getByRole('button', { name: 'Save reminders' }).click();
+  await expect(page.locator('#waterReminderMessage')).toContainText('No drinks logged today');
+  await page.getByRole('button', { name: 'Water', exact: true }).click();
+  for (const [kind, oz] of [['coffee', 8], ['sparkling', 12], ['energy', 16]]) {
+    await page.locator('#drinkType').selectOption(kind);
+    await page.locator('#customOz').fill(String(oz));
+    await page.getByRole('button', { name: 'Log drink' }).click();
+  }
+  await expect(page.locator('#waterTotal')).toHaveText('36 / 64 oz');
+  await expect(page.locator('#waterOnly')).toContainText('12 fl oz');
+  await expect(page.locator('#waterHistory')).toContainText('Energy drink');
+  await expect(page.locator('#reminderBanner')).toBeHidden();
+  await page.clock.setSystemTime(new Date(2026, 11, 4, 20, 5));
+  await page.clock.fastForward(31000);
+  await expect(page.locator('#waterReminderMessage')).toContainText('28 fl oz below');
+  await page.locator('[data-oz="32"]').click();
+  await expect(page.locator('#reminderBanner')).toBeHidden();
+});
+
+test('sets and edits a scheduled workout reminder and exports a calendar alarm', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 11, 4, 18) });
+  await openApp(page);
+  await page.getByRole('button', { name: 'Routines', exact: true }).click();
+  await page.getByRole('button', { name: 'Use Bodyweight Basics' }).click();
+  await page.getByRole('button', { name: 'Save routine' }).click();
+  await page.getByRole('button', { name: 'Plan', exact: true }).click();
+  await page.locator('#scheduleReminder').fill('20:00');
+  await page.getByRole('button', { name: 'Plan routine' }).click();
+  await expect(page.locator('#reminderBanner')).toBeHidden();
+  await page.getByRole('button', { name: 'Edit reminder' }).click();
+  await page.locator('#workoutReminderTime').fill('17:45');
+  await page.getByRole('button', { name: 'Save workout reminder' }).click();
+  await expect(page.locator('#workoutReminderMessage')).toContainText('Bodyweight Basics');
+  await page.getByRole('button', { name: 'Edit reminder' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download calendar alert' }).click();
+  const file = await download;
+  const contents = await readFile(await file.path(), 'utf8');
+  expect(contents).toContain('DTSTART:20261204T174500\r\n');
+  expect(contents).toContain('BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT0S\r\n');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.locator('#scheduleList').getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('#reminderBanner')).toBeHidden();
 });
 
 test('transfers history by backup while the receiving profile keeps its own username', async ({ page, browser }) => {

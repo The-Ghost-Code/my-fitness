@@ -42,29 +42,40 @@
     </header>
     <main id="tracker">
       <p id="saveError" class="notice" role="alert" hidden></p>
+      <div id="reminderBanner" class="reminder-banner" aria-live="polite" hidden>
+        <p id="waterReminderMessage"></p>
+        <p id="workoutReminderMessage"></p>
+      </div>
 
       <div id="water" class="panel" hidden>
         <h1 tabindex="-1">Water</h1>
         <section>
-    <h2>Water intake</h2>
+    <h2>Fluid intake</h2>
     <div class="row"><button class="alt nav" id="waterPrev" aria-label="Previous day">‹</button><input id="waterDate" type="date" aria-label="Water date"><button class="alt nav" id="waterNext" aria-label="Next day">›</button></div>
     <div class="center waterhero"><strong id="waterTotal"></strong>
-    <p id="waterCups"></p></div>
+    <p id="waterCups"></p>
+    <p id="waterOnly" class="form-note"></p></div>
     <div class="track">
     <div id="waterBar"></div></div>
     <div id="cups" class="cups" aria-hidden="true"></div>
     <p id="waterRemaining"></p>
     <div class="quick"><button data-oz="8">+ 1 cup<small>8 oz</small></button><button data-oz="12">+ Glass<small>12 oz</small></button><button data-oz="16">+ 2 cups<small>16 oz</small></button><button data-oz="20">+ Bottle<small>20 oz</small></button><button data-oz="24">+ Bottle<small>24 oz</small></button><button data-oz="32">+ Bottle<small>32 oz</small></button></div>
-    <form class="row spaced" id="waterForm"><input id="customOz" type="number" min="0.1" max="256" step="0.1" placeholder="Custom oz" aria-label="Custom fluid ounces" required><button>Add water</button>
+    <form class="spaced" id="waterForm">
+      <div class="row">
+        <div><label for="drinkType">Drink</label><select id="drinkType"><option value="water">Water</option><option value="sparkling">Sparkling water</option><option value="coffee">Coffee</option><option value="tea">Tea</option><option value="energy">Energy drink</option></select></div>
+        <div><label for="customOz">Fluid ounces</label><input id="customOz" type="number" inputmode="decimal" min="0.1" max="256" step="0.1" placeholder="12" required></div>
+      </div>
+      <button class="wide">Log drink</button>
+    </form>
+    <p class="form-note">All listed drinks count by volume toward your fluid goal. The quick buttons log plain water.</p>
+    </section>
+    <section>
+    <h2>Daily fluid goal (fl oz)</h2>
+    <form class="row" id="waterGoalForm"><input id="waterGoal" type="number" min="8" max="256" step="1" required aria-label="Daily fluid goal"><button>Save goal</button>
     </form>
     </section>
     <section>
-    <h2>Daily water goal (fl oz)</h2>
-    <form class="row" id="waterGoalForm"><input id="waterGoal" type="number" min="8" max="256" step="1" required aria-label="Daily water goal"><button>Save goal</button>
-    </form>
-    </section>
-    <section>
-    <h2>Water history</h2>
+    <h2>Drink history</h2>
     <div id="waterHistory"></div>
     </section>
       </div>
@@ -73,6 +84,7 @@
         <h1 tabindex="-1">Workouts</h1>
         <section id="activeSession" hidden>
     <h2 id="sessionTitle" tabindex="-1"></h2>
+    <p class="elapsed-workout">Elapsed <strong id="sessionClock" role="timer" aria-label="Workout elapsed time">0:00</strong></p>
     <div class="exercise-card"><strong>Rest timer</strong>
     <div id="restClock" class="rest-clock">Ready</div>
     <div class="row"><button class="alt" id="restStart">Restart rest</button><button class="alt" id="restSkip">Skip</button></div></div>
@@ -161,6 +173,10 @@
             <div id="scheduleFields" class="spaced">
               <label for="scheduleRoutine">Routine to plan</label>
               <select id="scheduleRoutine"></select>
+              <div class="spaced">
+                <label for="scheduleReminder">Reminder time (optional)</label>
+                <input id="scheduleReminder" type="time">
+              </div>
               <label class="check-label"><input type="checkbox" id="scheduleRepeat"> Repeat weekly for 8 weeks</label>
               <button class="wide" id="scheduleAdd">Plan routine</button>
             </div>
@@ -288,6 +304,20 @@
           <input hidden type="file" id="file" accept="application/json,.json">
           <p id="status" class="notice" role="status"></p>
         </section>
+        <section id="reminderSettings">
+          <h2>Daily drink reminders</h2>
+          <p>Reminders appear while My Fitness is open. Leave a time blank to turn that check off.</p>
+          <form id="waterReminderForm">
+            <label for="noDrinksTime">If no drinks are logged by</label>
+            <input type="time" id="noDrinksTime">
+            <div class="spaced">
+              <label for="goalCheckTime">If below your fluid goal by</label>
+              <input type="time" id="goalCheckTime">
+            </div>
+            <button class="wide">Save reminders</button>
+          </form>
+          <p id="reminderSettingsNotice" class="notice" role="status"></p>
+        </section>
         <section id="otherTrackers">
           <h2>Progress</h2>
           <div class="row"><button class="alt" data-tab="running">Running</button><button class="alt" data-tab="weight">Weight</button></div>
@@ -314,15 +344,38 @@
       <button class="alt" data-seconds="30">30 sec</button>
       <button class="alt" data-seconds="60">1 min</button>
     </div>
+    <form id="customTimerForm" class="spaced">
+      <div class="row">
+        <div><label for="timerMinutes">Minutes</label><input id="timerMinutes" type="number" inputmode="numeric" min="0" max="999" step="1"></div>
+        <div><label for="timerSeconds">Seconds</label><input id="timerSeconds" type="number" inputmode="numeric" min="0" max="59" step="1"></div>
+      </div>
+      <button class="alt wide">Start custom timer</button>
+      <p id="customTimerNotice" class="notice" role="status"></p>
+    </form>
     <div class="timer-actions">
       <button id="timerStart">Start</button>
       <button id="timerEnd" class="alt">End</button>
       <button id="timerRestart" class="alt">Restart</button>
     </div>
   </dialog>
+  <dialog id="workoutReminderDialog" aria-labelledby="workoutReminderTitle">
+    <div class="timer-heading">
+      <h2 id="workoutReminderTitle">Workout reminder</h2>
+      <form method="dialog"><button class="quiet">Close</button></form>
+    </div>
+    <p id="workoutReminderDetails"></p>
+    <form id="workoutReminderForm">
+      <label for="workoutReminderTime">Reminder time</label>
+      <input id="workoutReminderTime" type="time">
+      <button class="wide">Save workout reminder</button>
+    </form>
+    <p class="form-note">Clear the time to turn the reminder off. For an alert while the app is closed, download the event and import it into Apple Calendar.</p>
+    <button id="downloadWorkoutAlert" class="alt wide">Download calendar alert</button>
+  </dialog>
   <script src="storage.js"></script>
   <script src="tracker.js"></script>
   <script src="routines.js"></script>
+  <script src="reminders.js"></script>
   <script src="profile.js"></script>
   <script src="timer.js"></script>
 </body>

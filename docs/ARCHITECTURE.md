@@ -9,7 +9,8 @@ Static HTML/CSS/JavaScript; no dependencies or build system. Root is the deploya
 | storage.js | Local persistence, backup validation, legacy migration and recovery. |
 | profile.js | Welcome screen, optional device-local username and service-worker registration. |
 | timer.js | Standalone countdown using a local expiry timestamp. |
-| routines.js | Built-in/custom exercise library, builder, saved routines, session/results, circuits, records, schedule, timer. Extends base normalize/render functions. |
+| reminders.js | Local reminder checks, workout reminder settings and iCalendar export. |
+| routines.js | Exercise library, routine builder, sessions, circuits, records, schedule, elapsed workout clock and post-set rest. Extends base normalize/render functions. |
 | manifest.webmanifest | App identity, scope/start URL, standalone display, icon declarations. |
 | sw.js | Versioned, scope-specific precache for the app shell. |
 | icon-192.png / icon-512.png | App icons. |
@@ -19,7 +20,9 @@ Static HTML/CSS/JavaScript; no dependencies or build system. Root is the deploya
 
 Routine items contain exercise identity, name, sets, amount, unit and weight. Sessions clone templates and expand circuit rounds; track done counts and results by item/set; rest uses `restUntil` epoch milliseconds. Historical sessions may use targets as fallback for actual results. Calendar entries reference routine IDs and store names/dates. Keep historical snapshots independent of later edits.
 
-Schema version 2 adds optional workout fields `distanceMiles`, `runId`, and `scheduleId`, and optional `scheduleId` on an active workout. When logging a run with distance, `runId` links its workout and mileage records. A planned workout carries its calendar entry ID from start to completion. Version 1 and unversioned backups preserve their existing fields, get defaults for absent collections, and adopt version 2 on export or save. Unsupported versions and malformed records are rejected before storage is replaced. Unreadable stored data remains available for export until a confirmed restore. The username and quick timer use local keys `my-fitness-username` and `my-fitness-quick-timer`. Fitness backups transfer the data stored under `miletracker-v1`.
+Schema version 2 added optional workout fields `distanceMiles`, `runId`, and `scheduleId`, and optional `scheduleId` on an active workout. When logging a run with distance, `runId` links its workout and mileage records. A planned workout carries its calendar entry ID from start to completion. Unsupported versions and malformed records are rejected before storage is replaced. Unreadable stored data remains available for export until a confirmed restore. The username and quick timer use local keys `my-fitness-username` and `my-fitness-quick-timer`. Fitness backups transfer the data stored under `miletracker-v1`.
+
+Schema version 3 adds optional `kind` on drink entries, `reminderTime` on plans, and `waterReminders` on the root state. Older entries without a kind count as plain water. Existing backups are normalized to the current version on load or restore. Missing reminder times leave checks off. Check times use the device's local clock. The workout clock reuses the session's existing start timestamp. The iCalendar export creates an independent alert in whichever calendar imports it.
 
 ## Proposed architecture, not implemented
 Gradually extract pure modules for date/unit conversion, exercise catalog, domain models, derived metrics and UI rendering. Prefer simple vanilla JS until a clear need for a framework. Add migration fixtures for any future schema change and preserve the original storage key. Consider IndexedDB if storage requirements justify it.

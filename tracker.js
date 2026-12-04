@@ -7,6 +7,15 @@ const localDate = date => {
 const parseLocalDate = date => new Date(date + 'T12:00:00');
 const today = () => localDate(new Date());
 const fmt = number => Number(number.toFixed(2)).toLocaleString();
+const formatDuration = seconds => {
+  const minutes = Math.floor(seconds / 60);
+  const rest = String(seconds % 60).padStart(2, '0');
+  if (minutes < 60) return minutes + ':' + rest;
+  return Math.floor(minutes / 60) + ':' + String(minutes % 60).padStart(2, '0') + ':' + rest;
+};
+const drinkNames = {
+  water: 'Water', sparkling: 'Sparkling water', coffee: 'Coffee', tea: 'Tea', energy: 'Energy drink'
+};
 const uid = () => Date.now() + '-' + Math.random();
 const sorted = rows => [...rows].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 const describeWorkout = workout => [
@@ -163,10 +172,14 @@ function renderWeight() {
 
 function renderExtras() {
   const day = $('waterDate').value || today();
-  const total = state.water.filter(row => row.date === day).reduce((sum, row) => sum + row.oz, 0);
+  const drinks = state.water.filter(row => row.date === day);
+  const total = drinks.reduce((sum, row) => sum + row.oz, 0);
+  const water = drinks.filter(row => !row.kind || ['water', 'sparkling'].includes(row.kind))
+    .reduce((sum, row) => sum + row.oz, 0);
   const goal = state.waterGoal;
   $('waterTotal').textContent = fmt(total) + ' / ' + fmt(goal) + ' oz';
-  $('waterCups').textContent = fmt(total / 8) + ' cups of water';
+  $('waterCups').textContent = fmt(total / 8) + ' cups of fluid';
+  $('waterOnly').textContent = fmt(water) + ' fl oz from water (still or sparkling)';
   $('waterBar').style.width = Math.min(100, total / goal * 100) + '%';
   $('waterRemaining').textContent = total >= goal ? 'Daily goal reached!' : fmt(goal - total) + ' oz to go';
   $('waterGoal').value = goal;
@@ -180,7 +193,8 @@ function renderExtras() {
     cup.append(fill);
     $('cups').append(cup);
   }
-  list('waterHistory', sorted(state.water), 'water', row => fmt(row.oz) + ' oz · ' + fmt(row.oz / 8) + ' cups');
+  list('waterHistory', sorted(state.water), 'water', row =>
+    (drinkNames[row.kind] || 'Water') + ' · ' + fmt(row.oz) + ' fl oz · ' + fmt(row.oz / 8) + ' cups');
   const start = new Date();
   start.setDate(start.getDate() - (start.getDay() + 6) % 7);
   const end = new Date(start);
@@ -214,9 +228,12 @@ $('runForm').onsubmit = event => {
   save();
 };
 
-function addWater(oz) {
+function addWater(oz, kind = 'water') {
   if (!(oz > 0 && oz <= 256) || !validDate($('waterDate').value)) return;
-  state.water.push({ id: uid(), date: $('waterDate').value, oz });
+  if (!Object.hasOwn(drinkNames, kind)) return;
+  const drink = { id: uid(), date: $('waterDate').value, oz };
+  if (kind !== 'water') drink.kind = kind;
+  state.water.push(drink);
   save();
 }
 document.querySelectorAll('[data-oz]').forEach(button => {
@@ -233,7 +250,7 @@ for (const [id, delta] of [['waterPrev', -1], ['waterNext', 1]]) {
 }
 $('waterForm').onsubmit = event => {
   event.preventDefault();
-  addWater(Number($('customOz').value));
+  addWater(Number($('customOz').value), $('drinkType').value);
   $('customOz').value = '';
 };
 

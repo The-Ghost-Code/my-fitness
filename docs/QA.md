@@ -21,9 +21,13 @@ The v4 audit found that existing logs offer deletion and re-entry for correction
 | SES-04 | Decline mileage transfer; double click finish; discard active session | No duplicate entries; discard confirmation; no unwanted mileage. |
 | TIMER-01 | Start rest, skip, restart, background/reopen | Countdown based on elapsed time; no negative values. |
 | TIMER-02 | Start a preset, end, restart, reload and let expire | Status and remaining time update correctly across screens and reload. |
+| TIMER-03 | Start a workout and a custom countdown, then reload | Elapsed workout time and remaining countdown time resume independently. |
 | PR-01 | Complete same exercise twice at different weights/reps | Previous results correct; records accurately labeled; deletion recalculates. |
 | CAL-01 | Schedule weekly for eight weeks across month boundary | Eight local-date occurrences; duplicate prevention; launch/remove works. |
 | CAL-02 | Save a starter, plan it, start it from Calendar and finish | Plan shows as completed and appears once on the selected day. |
+| REM-01 | Set and edit a planned workout reminder and export its event | Banner appears when due until the workout starts. The calendar file contains a local start time and display alarm. Verify import and lock-screen alert on iPhone. |
+| REM-02 | Set daily drink reminder times, log a drink, advance time and meet the goal | Empty-log check clears after logging. Below-goal check shows the deficit and clears at the goal. |
+| WAT-03 | Log coffee, sparkling water and an energy drink | Each adds its full volume to the fluid total. Only still and sparkling water count in the separate water total. |
 | WT-01 | Log several weights including same-date entries | Accurate trend/history and persistence. |
 | BACK-01 | Export state, import into clean profile | All features and active session restored. |
 | BACK-02 | Import invalid JSON or invalid nested state | Existing state preserved; clear error. |
