@@ -17,8 +17,7 @@ async function openApp(page, path = app) {
 
 test('logs runs, water, workouts and weight and retains them after reload', async ({ page }) => {
   await openApp(page);
-  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
-  await page.getByRole('button', { name: 'Running progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Running', exact: true }).click();
   for (const miles of ['0.25', '1.5']) {
     await page.locator('#miles').fill(miles);
     await page.locator('#runForm button').click();
@@ -35,8 +34,7 @@ test('logs runs, water, workouts and weight and retains them after reload', asyn
   await page.locator('#pounds').fill('165.5');
   await page.locator('#weightForm button').click();
   await page.reload();
-  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
-  await page.getByRole('button', { name: 'Running progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Running', exact: true }).click();
   await expect(page.locator('#total')).toHaveText('1.75');
   expect(await stored(page)).toMatchObject({
     runs: [{ miles: 0.25 }, { miles: 1.5 }],
@@ -44,6 +42,33 @@ test('logs runs, water, workouts and weight and retains them after reload', asyn
     workouts: [{ minutes: 20 }],
     weights: [{ lb: 165.5 }]
   });
+});
+
+test('keeps all main destinations in view and makes room for controls at the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openApp(page);
+  const nav = page.getByRole('navigation', { name: 'Tracker navigation' });
+  const screens = [
+    ['Water', 'Water'], ['Supplements', 'Supplements'], ['Workouts', 'Workouts'],
+    ['Calendar', 'Calendar'], ['Routines', 'Routines'], ['Running', 'Running progress']
+  ];
+  await expect(nav.getByRole('button')).toHaveCount(screens.length);
+  for (const [label, heading] of screens) {
+    const destination = nav.getByRole('button', { name: label, exact: true });
+    await expect(destination).toBeInViewport({ ratio: 1 });
+    await destination.click();
+    await expect(destination).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const goal = await page.locator('#annualForm button').boundingBox();
+  const bar = await nav.boundingBox();
+  expect(goal.y + goal.height).toBeLessThan(bar.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.setViewportSize({ width: 900, height: 700 });
+  const tabPositions = await Promise.all((await nav.getByRole('button').all()).map(button => button.boundingBox()));
+  expect(new Set(tabPositions.map(position => position.y)).size).toBe(1);
 });
 
 test('restores a legacy backup and leaves history intact when nested data is invalid', async ({ page }) => {
@@ -440,8 +465,7 @@ test('activates an updated cache after closing the old page and keeps saved data
   test.skip(browserName !== 'chromium', 'The upgrade fixture has one shared release switch.');
   await openApp(page, '/upgrade/');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
-  await page.getByRole('button', { name: 'Workouts', exact: true }).click();
-  await page.getByRole('button', { name: 'Running progress', exact: true }).click();
+  await page.getByRole('button', { name: 'Running', exact: true }).click();
   await page.locator('#miles').fill('0.25');
   await page.locator('#runForm button').click();
   expect((await request.post('/upgrade/release')).ok()).toBe(true);
@@ -456,7 +480,6 @@ test('activates an updated cache after closing the old page and keeps saved data
   })).toEqual(['next-test']);
   await context.setOffline(true);
   await next.reload();
-  await next.getByRole('button', { name: 'Workouts', exact: true }).click();
-  await next.getByRole('button', { name: 'Running progress', exact: true }).click();
+  await next.getByRole('button', { name: 'Running', exact: true }).click();
   await expect(next.locator('#total')).toHaveText('0.25');
 });

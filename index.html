@@ -49,10 +49,7 @@
       </div>
 
       <div id="water" class="panel" hidden>
-        <div class="panel-heading">
-          <h1 tabindex="-1">Water</h1>
-          <button class="alt" data-tab="supplements">Supplements</button>
-        </div>
+        <h1 tabindex="-1">Water</h1>
         <section>
     <h2>Fluid intake</h2>
     <div class="row"><button class="alt nav" id="waterPrev" aria-label="Previous day">‹</button><input id="waterDate" type="date" aria-label="Water date"><button class="alt nav" id="waterNext" aria-label="Next day">›</button></div>
@@ -86,7 +83,6 @@
 
       <div id="supplements" class="panel" hidden>
         <h1 tabindex="-1">Supplements</h1>
-        <button class="quiet" data-tab="water">‹ Back to water</button>
         <section aria-labelledby="supplementLogTitle">
           <div class="section-heading">
             <h2 id="supplementLogTitle">Log a supplement</h2>
@@ -229,7 +225,6 @@
     <h2>Workout history</h2>
     <div id="workoutHistory"></div>
     </section>
-        <button class="alt wide" data-tab="running">Running progress</button>
       </div>
 
       <div id="calendar" class="panel" hidden>
@@ -304,7 +299,6 @@
 
       <div id="running" class="panel" hidden>
         <h1 tabindex="-1">Running progress</h1>
-        <button class="quiet" data-tab="workouts">‹ Back to workouts</button>
         <section>
     <div class="row"><button class="alt nav" id="prev" aria-label="Previous month">‹</button>
     <div id="monthTitle"></div><button class="alt nav" id="next" aria-label="Next month">›</button></div>
@@ -399,12 +393,14 @@
         </section>
         <section id="otherTrackers">
           <h2>Progress</h2>
-          <div class="row"><button class="alt" data-tab="running">Running</button><button class="alt" data-tab="weight">Weight</button></div>
+          <button class="alt" data-tab="weight">Weight</button>
         </section>
       </div>
     </main>
     <nav id="tabs" aria-label="Tracker navigation">
       <button data-tab="water"><span class="nav-icon icon-water" aria-hidden="true"></span>Water</button>
+      <button data-tab="supplements"><span class="nav-icon icon-supplements" aria-hidden="true"></span>Supplements</button>
+      <button data-tab="running"><span class="nav-icon icon-running" aria-hidden="true"></span>Running</button>
       <button data-tab="workouts"><span class="nav-icon icon-workout" aria-hidden="true"></span>Workouts</button>
       <button data-tab="calendar"><span class="nav-icon icon-calendar" aria-hidden="true"></span>Calendar</button>
       <button data-tab="routines"><span class="nav-icon icon-routines" aria-hidden="true"></span>Routines</button>

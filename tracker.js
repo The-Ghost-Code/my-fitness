@@ -59,8 +59,7 @@ function tab(name, focus = false) {
   if (recoveryRequired) name = 'settings';
   document.querySelectorAll('.panel').forEach(panel => { panel.hidden = panel.id !== name; });
   document.querySelectorAll('#tabs [data-tab]').forEach(button => {
-    const current = button.dataset.tab === name || button.dataset.tab === 'workouts' && name === 'running' ||
-      button.dataset.tab === 'water' && name === 'supplements';
+    const current = button.dataset.tab === name;
     button.classList.toggle('selected', current);
     if (current) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');

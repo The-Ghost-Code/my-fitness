@@ -93,25 +93,23 @@ details small { display: block; margin: 4px 0; }
 .header-content { min-height: 61px; }
 .brand { font-weight: 800; letter-spacing: -.025em; }
 .header-actions button { font-size: .875rem; }
-#tracker { padding-top: 22px; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+#app { display: flex; flex-direction: column; min-height: 100dvh; }
+#tracker { flex: 1; padding-block: 22px; }
 .panel h1 { margin-bottom: 18px; }
 .panel h1:focus { outline: none; }
-.panel-heading, .section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.panel-heading { margin-bottom: 18px; }
-.panel-heading h1, .section-heading h2 { margin: 0; }
-.section-heading { margin-bottom: 12px; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.section-heading h2 { margin: 0; }
 
 #tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 3px;
-  position: fixed;
+  position: sticky;
   bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 5;
   width: 100%;
   max-width: 690px;
+  margin-inline: auto;
   padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left));
   border-top: 1px solid var(--line);
   background: var(--surface);
@@ -129,6 +127,10 @@ details small { display: block; margin: 4px 0; }
   font-size: .77rem;
 }
 #tabs button.selected { background: var(--accent-soft); color: #0a594c; }
+@media (max-width: 540px) {
+  #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block-start: 4px; }
+  #tabs button { min-height: 44px; gap: 3px; padding-block: 3px; }
+}
 .nav-icon { position: relative; display: block; width: 21px; height: 21px; }
 .icon-water::before {
   content: "";
@@ -137,6 +139,20 @@ details small { display: block; margin: 4px 0; }
   border: 2px solid currentColor;
   border-radius: 1px 9px 9px;
   transform: rotate(45deg);
+}
+.icon-supplements::before {
+  content: "";
+  position: absolute;
+  inset: 1px 5px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  transform: rotate(40deg);
+}
+.icon-running {
+  background: linear-gradient(currentColor, currentColor) 2px bottom 3px / 4px 6px no-repeat,
+    linear-gradient(currentColor, currentColor) center bottom 3px / 4px 11px no-repeat,
+    linear-gradient(currentColor, currentColor) right 2px bottom 3px / 4px 16px no-repeat;
 }
 .icon-workout {
   background: linear-gradient(currentColor, currentColor) center / 16px 2px no-repeat;

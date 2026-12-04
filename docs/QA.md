@@ -40,6 +40,7 @@ The v4 audit found that existing logs offer deletion and re-entry for correction
 | PWA-01 | Online launch, install, airplane mode, reload/log | Offline shell and writes function; reconnect preserves state. |
 | PWA-02 | Upgrade deployed version at same URL | Updated assets coherent; existing data retained. |
 | UX-01 | iPhone portrait, keyboard, large text, touch and screen reader | No clipped controls; usable labels and focus. |
+| NAV-01 | Open each of the six destinations on desktop and at 320 px, then scroll to the bottom | Every destination has a visible button and its screen is identified as current. Bottom controls remain reachable. |
 
 ## Release gate
 Run static check, automated regression suite once available, and manual smoke checks. Record commit/version, browser/device, pass/fail and known issues. Export before upgrades; bump cache version and verify asset list. Confirm deployment is authorized. Do not equate successful syntax checks with functional correctness.

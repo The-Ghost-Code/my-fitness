@@ -13,10 +13,11 @@ A personal, installable fitness tracker for iPhone and desktop browsers. Log wat
 
 - **Water** logs plain water with the quick buttons. Choose a drink to log sparkling water, coffee, tea or an energy drink. Each counts by volume toward the fluid goal, with a separate total for still and sparkling water.
 - **Workouts** lets you record something you already did, such as a bike ride or run, or start a saved routine. An elapsed clock starts with the routine and resumes after reopening. Running distance entered while logging a run counts toward running progress.
+- **Running** opens directly from the bottom navigation. Log distance and check mileage history and monthly or yearly goals.
 - **Routines** holds reusable exercise plans. Create one or edit a starter. Choose **Plan** to open Calendar with that routine selected.
 - **Calendar** shows planned and completed workouts. Pick a date, plan a routine, then start it from that date's list. Finishing that session marks the plan complete.
 - **Timer** opens a countdown from any tracker screen. Tap 10 seconds, 30 seconds or one minute to start immediately, or enter your own minutes and seconds.
-- **Supplements** opens from Water. Pick a date and tap **+** to log a product or **−** to remove its most recent entry on that date. The product library includes timing notes and label links. Add listed products at once, create a shortcut for a whole blend, or paste entries under **Manage shortcuts** using `Product name | Usual serving`. The **Protein** section totals grams from foods and shakes for the same date and supports an optional goal.
+- **Supplements** opens directly from the bottom navigation. Pick a date and tap **+** to log a product or **−** to remove its most recent entry on that date. The product library includes timing notes and label links. Add listed products at once, create a shortcut for a whole blend, or paste entries under **Manage shortcuts** using `Product name | Usual serving`. The **Protein** section totals grams from foods and shakes for the same date and supports an optional goal.
 
 ## Set reminders
 
