@@ -8,6 +8,7 @@ One personal fitness app replacing separate paid trackers. Fast enough to use mi
 | Area | Expected behavior |
 |---|---|
 | Navigation | Water, Supplements, Running, Workouts, Calendar, and Routines are directly available from the bottom navigation. Weight is available in Settings. |
+| Appearance | Choose a light color palette or Dark in Settings. Apply it immediately and remember it across offline launches on the same device. |
 | Running | Log date and positive miles manually; multiple runs per day; edit or delete mistakes (edit may need implementation); monthly/yearly totals and configurable goals; history and progress visualization. |
 | Water | One-tap plain water; custom volumes for still water, sparkling water, coffee, tea and energy drinks; fluid goal and separate water total; 8 US fl oz = one cup; browse dates and undo mistakes. |
 | Supplements | Save whole products with an optional usual serving. Show a daily checklist, one-tap recording and correction, label timing notes, and up to two optional daily check-ins per product. |

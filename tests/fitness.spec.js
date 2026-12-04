@@ -72,6 +72,32 @@ test('keeps all main destinations in view and makes room for controls at the bot
   expect(new Set(tabPositions.map(position => position.y)).size).toBe(1);
 });
 
+test('changes the app theme immediately and remembers it when reopened offline', async ({ page, context }) => {
+  await openApp(page);
+  await page.locator('[data-oz="8"]').click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const root = page.locator('html');
+  const picker = page.getByRole('group', { name: 'Color theme' });
+  await expect(picker.getByRole('radio', { name: 'Teal' })).toBeChecked();
+  for (const [name, theme, canvas] of [
+    ['Ocean', 'ocean', '#edf5ff'], ['Plum', 'plum', '#f9eff8'], ['Dark', 'dark', '#111823']
+  ]) {
+    await picker.getByText(name, { exact: true }).click();
+    await expect(root).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', canvas);
+  }
+  await expect(root).toHaveCSS('color-scheme', 'dark');
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#waterTotal')).toHaveText('8 / 64 oz');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(picker.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await picker.getByText('Teal', { exact: true }).click();
+  await expect(root).toHaveAttribute('data-theme', 'teal');
+});
+
 test('restores a legacy backup and leaves history intact when nested data is invalid', async ({ page }) => {
   await openApp(page);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -460,6 +486,30 @@ test('transfers history by backup while the receiving profile keeps its own user
   } finally {
     await receivingDevice.close();
   }
+});
+
+test('checks for an update and installs only after other open copies close', async ({ page, context, request, browserName }) => {
+  const appPath = '/manual-update-' + browserName + '/';
+  await openApp(page, appPath);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.locator('[data-oz="8"]').click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Check for updates', exact: true }).click();
+  await expect(page.locator('#appUpdateStatus')).toHaveText('No newer version found.');
+
+  const other = await context.newPage();
+  await other.goto(appPath);
+  expect((await request.post(appPath + 'release')).ok()).toBe(true);
+  await page.getByRole('button', { name: 'Check for updates', exact: true }).click();
+  const install = page.getByRole('button', { name: 'Install update', exact: true });
+  await install.click();
+  await expect(page.locator('#appUpdateStatus')).toHaveText('Close other copies of My Fitness, then try again.');
+  await other.close();
+  await install.click();
+  await expect(page.locator('#waterTotal')).toBeVisible();
+  await expect(page.locator('#waterTotal')).toHaveText('8 / 64 oz');
+  expect(await page.evaluate(async () => (await caches.keys()).filter(key => key.includes(location.pathname + ':'))))
+    .toEqual([await page.evaluate(() => 'my-fitness:' + location.origin + location.pathname + ':next-test')]);
 });
 
 test('activates an updated cache after closing the old page and keeps saved data', async ({ page, context, request, browserName }) => {

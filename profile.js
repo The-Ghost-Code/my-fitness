@@ -56,6 +56,4 @@
 
   if (username !== null || recoveryRequired) showApp();
   else showWelcome();
-
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);
 })();

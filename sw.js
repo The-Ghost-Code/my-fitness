@@ -1,8 +1,9 @@
 const CACHE_PREFIX = 'my-fitness:' + self.registration.scope + ':';
-const CACHE = CACHE_PREFIX + 'v11';
+const CACHE = CACHE_PREFIX + 'v12';
 const ASSETS = [
-  './', './index.html', './app.css', './storage.js', './tracker.js', './routines.js',
-  './profile.js', './timer.js', './reminders.js', './supplement-catalog.js', './supplements.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'
+  './', './index.html', './app.css', './theme.js', './storage.js', './tracker.js', './routines.js',
+  './profile.js', './timer.js', './reminders.js', './supplement-catalog.js', './supplements.js', './updates.js',
+  './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];
 const assetUrls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 
@@ -18,6 +19,18 @@ self.addEventListener('activate', event => {
     await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data !== 'install-update' || !event.source) return;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.some(client => client.id !== event.source.id && client.url.startsWith(self.registration.scope))) {
+      event.source.postMessage('close-other-copies');
+      return;
+    }
+    await self.skipWaiting();
   })());
 });
 

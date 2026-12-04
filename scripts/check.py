@@ -22,7 +22,7 @@ def check_js(path):
     subprocess.run(['node', '--check', str(path)], check=True)
     print('JS syntax OK:', path.name)
 
-for name in ('storage.js', 'tracker.js', 'routines.js', 'profile.js', 'timer.js', 'reminders.js', 'supplement-catalog.js', 'supplements.js', 'sw.js'):
+for name in ('theme.js', 'storage.js', 'tracker.js', 'routines.js', 'profile.js', 'timer.js', 'reminders.js', 'supplement-catalog.js', 'supplements.js', 'updates.js', 'sw.js'):
     check_js(ROOT / name)
 parser = Scripts(); parser.feed((ROOT / 'index.html').read_text(encoding='utf-8'))
 for i, script in enumerate(parser.items):

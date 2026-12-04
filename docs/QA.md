@@ -39,8 +39,10 @@ The v4 audit found that existing logs offer deletion and re-entry for correction
 | MIG-01 | Restore older running-only and v2/v3 backups | Old records preserved; new fields initialized. |
 | PWA-01 | Online launch, install, airplane mode, reload/log | Offline shell and writes function; reconnect preserves state. |
 | PWA-02 | Upgrade deployed version at same URL | Updated assets coherent; existing data retained. |
+| PWA-03 | Check for updates and install an available release from Settings | Another open copy blocks explicit installation. After it closes, installation reloads the new shell and retains saved data. |
 | UX-01 | iPhone portrait, keyboard, large text, touch and screen reader | No clipped controls; usable labels and focus. |
 | NAV-01 | Open each of the six destinations on desktop and at 320 px, then scroll to the bottom | Every destination has a visible button and its screen is identified as current. Bottom controls remain reachable. |
+| THEME-01 | Choose each theme in Settings, then reload offline | The palette changes immediately, the last theme persists, and fitness history remains accessible. |
 
 ## Release gate
 Run static check, automated regression suite once available, and manual smoke checks. Record commit/version, browser/device, pass/fail and known issues. Export before upgrades; bump cache version and verify asset list. Confirm deployment is authorized. Do not equate successful syntax checks with functional correctness.

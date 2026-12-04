@@ -1,4 +1,4 @@
-:root {
+:root, .theme-preview[data-theme="teal"] {
   color-scheme: light;
   --canvas: #f2f5fa;
   --surface: #fff;
@@ -7,9 +7,77 @@
   --line: #dbe3ee;
   --accent: #0d695a;
   --accent-soft: #deeee9;
-  --blue: #1766a0;
-  --blue-soft: #eaf3fc;
+  --accent-ink: #0a594c;
+  --on-accent: #fff;
+  --highlight: #1766a0;
+  --highlight-soft: #eaf3fc;
+  --highlight-ink: #104c79;
+  --field: #f8fafd;
+  --inset: #e9eef5;
+  --notice: #895116;
   --danger: #a32e39;
+  --welcome-glow: #214957;
+  --welcome-base: #12243c;
+}
+
+:root[data-theme="ocean"], .theme-preview[data-theme="ocean"] {
+  --canvas: #edf5ff;
+  --ink: #132946;
+  --muted: #425b78;
+  --line: #ccddef;
+  --accent: #1b5bc2;
+  --accent-soft: #e3eeff;
+  --accent-ink: #164386;
+  --highlight: #3155c0;
+  --highlight-soft: #e8edff;
+  --highlight-ink: #293f89;
+  --field: #f5f9ff;
+  --inset: #e4edfb;
+  --welcome-glow: #20487e;
+  --welcome-base: #101e42;
+}
+
+:root[data-theme="plum"], .theme-preview[data-theme="plum"] {
+  --canvas: #f9eff8;
+  --surface: #fffaff;
+  --ink: #34213d;
+  --muted: #655273;
+  --line: #e8d6e8;
+  --accent: #854189;
+  --accent-soft: #f5ddf3;
+  --accent-ink: #68306f;
+  --highlight: #9a3f6e;
+  --highlight-soft: #f9e5ef;
+  --highlight-ink: #7d2e59;
+  --field: #fcf5fc;
+  --inset: #f3e4f4;
+  --welcome-glow: #59355e;
+  --welcome-base: #2c1c3a;
+}
+
+:root[data-theme="dark"], .theme-preview[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #111823;
+  --surface: #1b2534;
+  --ink: #eef4fb;
+  --muted: #b3c1d4;
+  --line: #3a4a60;
+  --accent: #81dfc5;
+  --accent-soft: #203d3b;
+  --accent-ink: #a6ecdb;
+  --on-accent: #132a27;
+  --highlight: #83c8ff;
+  --highlight-soft: #233b55;
+  --highlight-ink: #b9e0ff;
+  --field: #141e2b;
+  --inset: #13202e;
+  --notice: #ffcd89;
+  --danger: #ffa8b0;
+  --welcome-glow: #1b4147;
+  --welcome-base: #0b121d;
+}
+
+:root {
   --gutter: clamp(14px, 4vw, 24px);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
@@ -24,6 +92,7 @@ h3 { margin-bottom: 8px; font-size: 1rem; }
 p { color: var(--muted); line-height: 1.5; margin-bottom: 14px; }
 p:last-child { margin-bottom: 0; }
 small { color: var(--muted); }
+a { color: var(--highlight); }
 section {
   margin-block: 14px;
   padding: clamp(15px, 4.5vw, 24px);
@@ -38,12 +107,12 @@ button {
   border: 1px solid transparent;
   border-radius: 12px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   font-weight: 650;
   line-height: 1.2;
   cursor: pointer;
 }
-button.alt { background: var(--accent-soft); color: #0a594c; }
+button.alt { background: var(--accent-soft); color: var(--accent-ink); }
 button.quiet { background: transparent; color: var(--ink); }
 button.delete { background: transparent; color: var(--danger); padding-inline: 8px; }
 button:disabled { opacity: .5; cursor: default; }
@@ -56,7 +125,7 @@ input, select, textarea {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #f8fafd;
+  background: var(--field);
   color: var(--ink);
   font-size: 16px;
 }
@@ -66,7 +135,7 @@ label { display: block; margin-bottom: 5px; color: var(--muted); font-size: .875
 label input, label select { margin-top: 4px; }
 .check-label { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; }
 .check-label input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--accent); }
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
 summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 650; color: var(--accent); }
 details small { display: block; margin: 4px 0; }
 
@@ -126,7 +195,7 @@ details small { display: block; margin: 4px 0; }
   color: var(--muted);
   font-size: .77rem;
 }
-#tabs button.selected { background: var(--accent-soft); color: #0a594c; }
+#tabs button.selected { background: var(--accent-soft); color: var(--accent-ink); }
 @media (max-width: 540px) {
   #tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block-start: 4px; }
   #tabs button { min-height: 44px; gap: 3px; padding-block: 3px; }
@@ -191,7 +260,7 @@ details small { display: block; margin: 4px 0; }
   justify-items: center;
   gap: 22px;
   padding: calc(48px + env(safe-area-inset-top, 0px)) var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(ellipse at top, #214957, #12243c 72%);
+  background: radial-gradient(ellipse at top, var(--welcome-glow), var(--welcome-base) 72%);
 }
 .welcome-intro, .welcome-card { width: 100%; max-width: 420px; }
 .welcome-intro { color: white; }
@@ -207,13 +276,16 @@ details small { display: block; margin: 4px 0; }
 .spaced { margin-top: 14px; }
 .wide { width: 100%; margin-top: 10px; }
 .center { text-align: center; }
-.notice { color: #895116; margin-top: 8px; }
+.notice { color: var(--notice); margin-top: 8px; }
 .notice:empty { display: none; }
 .form-note { font-size: .875rem; margin: 8px 0 0; }
 
 #monthTitle, .calendar-month h2 { text-align: center; font-weight: 750; flex: 4; margin: 0; }
 .ring { width: 190px; height: 190px; margin: 14px auto; position: relative; display: grid; place-items: center; }
 .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ring circle { stroke: var(--accent-soft); }
+.ring #progress, #weightChart polyline { stroke: var(--accent); }
+#weightChart circle { fill: var(--accent); }
 .ring strong { font-size: 2.4rem; display: block; }
 .stats { display: flex; justify-content: space-around; gap: 8px; text-align: center; }
 .stats strong { display: block; font-size: 1.35rem; }
@@ -227,7 +299,7 @@ details small { display: block; margin: 4px 0; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-.quick button { background: var(--blue-soft); color: #104c79; padding: 12px 4px; }
+.quick button { background: var(--highlight-soft); color: var(--highlight-ink); padding: 12px 4px; }
 .quick small { display: block; margin-top: 4px; font-weight: 500; color: inherit; }
 .activity-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; }
 .workout-modes {
@@ -237,23 +309,23 @@ details small { display: block; margin: 4px 0; }
   padding: 4px;
   border: 1px solid var(--line);
   border-radius: 15px;
-  background: #e9eef5;
+  background: var(--inset);
 }
 .workout-modes button[aria-pressed="true"] {
-  background: white;
+  background: var(--surface);
   color: var(--accent);
   box-shadow: 0 1px 5px #14243b12;
 }
 .activity-picks button[aria-pressed="true"], .timer-presets button[aria-pressed="true"] {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 .waterhero { padding: 16px 0 5px; }
 .waterhero strong { font-size: clamp(1.8rem, 6vw, 2.55rem); letter-spacing: -.04em; }
 .waterhero p { margin-top: 2px; }
 .track { height: 10px; border-radius: 10px; background: var(--accent-soft); overflow: hidden; }
 .track div { height: 100%; background: var(--accent); border-radius: 10px; }
-.track #waterBar { background: var(--blue); }
+.track #waterBar { background: var(--highlight); }
 .cups { display: flex; flex-wrap: wrap; gap: 5px; margin: 14px 0; }
 .cup {
   display: flex;
@@ -261,10 +333,10 @@ details small { display: block; margin: 4px 0; }
   width: 21px;
   height: 25px;
   overflow: hidden;
-  border: 2px solid #649bc0;
+  border: 2px solid var(--highlight);
   border-radius: 4px 4px 8px 8px;
 }
-.cup i { background: #459bd6; width: 100%; }
+.cup i { background: var(--highlight); width: 100%; }
 
 .entry { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 10px 0; }
 .entry > div { min-width: 0; overflow-wrap: anywhere; }
@@ -292,15 +364,15 @@ details small { display: block; margin: 4px 0; }
 .rest-clock { font-size: 1.8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .elapsed-workout { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .elapsed-workout strong { font-size: 1.45rem; color: var(--accent); font-variant-numeric: tabular-nums; }
-.reminder-banner { background: var(--blue-soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px 15px; margin-bottom: 16px; }
+.reminder-banner { background: var(--highlight-soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px 15px; margin-bottom: 16px; }
 .reminder-banner p { color: var(--ink); margin: 0; }
 .reminder-banner p:empty { display: none; }
 .reminder-banner p:not(:empty) + p:not(:empty) { margin-top: 6px; }
 #sessionItems { margin-top: 12px; }
 
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; margin: 12px 0; }
-.calendar-grid button { background: #f3f7fb; color: var(--ink); padding: 3px 0; min-width: 0; font-size: .875rem; }
-.calendar-grid button.chosen { background: var(--accent); color: white; }
+.calendar-grid button { background: var(--field); color: var(--ink); padding: 3px 0; min-width: 0; font-size: .875rem; }
+.calendar-grid button.chosen { background: var(--accent); color: var(--on-accent); }
 .calendar-grid button:not(.chosen)[aria-current="date"] { border-color: var(--accent); }
 .calendar-marker { display: block; min-height: 1em; font-size: .68rem; }
 .schedule-status { display: block; margin: 4px 0; }
@@ -320,3 +392,27 @@ dialog::backdrop { background: #14243b7a; }
 .timer-clock { text-align: center; font-size: clamp(3.5rem, 18vw, 5.2rem); font-weight: 750; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .timer-status { text-align: center; margin-bottom: 10px; }
 .timer-actions { margin-top: 8px; }
+
+.theme-options { min-width: 0; margin: 0; padding: 0; border: 0; }
+.theme-options legend { padding: 0; margin-bottom: 10px; font-size: 1.15rem; font-weight: 700; }
+.theme-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.theme-option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.theme-option input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.theme-preview {
+  width: 38px;
+  height: 25px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--canvas) 45%, var(--accent) 45%);
+}

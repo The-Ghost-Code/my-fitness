@@ -171,8 +171,8 @@ function renderWeight() {
       for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
       chart.append(element);
     };
-    svg('polyline', { points: points.map(point => point.join(',')).join(' '), fill: 'none', stroke: '#0d695a', 'stroke-width': 3 });
-    points.forEach(([cx, cy]) => svg('circle', { cx, cy, r: 4, fill: '#0d695a' }));
+    svg('polyline', { points: points.map(point => point.join(',')).join(' '), fill: 'none', 'stroke-width': 3 });
+    points.forEach(([cx, cy]) => svg('circle', { cx, cy, r: 4 }));
   }
   list('weightHistory', sorted(state.weights), 'weights', row => fmt(row.lb) + ' lb');
 }

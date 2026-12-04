@@ -9,6 +9,10 @@ A personal, installable fitness tracker for iPhone and desktop browsers. Log wat
 3. Open My Fitness from the Home Screen while online. Then reopen it in Airplane Mode to confirm it works offline.
 4. Enter a username on the welcome screen or continue without one. Return to the Home Screen app to use the same copy of your history.
 
+## Update the Home Screen app
+
+Open **Settings → App updates → Check for updates** while online. If an update is ready, tap **Install update**. If you have an older version without that button, open My Fitness while online, then quit it from the App Switcher and reopen it. Close any Safari tabs on My Fitness if the old version continues to appear. Keep the icon and the website data in place so your local history stays available.
+
 ## Use the app
 
 - **Water** logs plain water with the quick buttons. Choose a drink to log sparkling water, coffee, tea or an energy drink. Each counts by volume toward the fluid goal, with a separate total for still and sparkling water.
@@ -17,6 +21,7 @@ A personal, installable fitness tracker for iPhone and desktop browsers. Log wat
 - **Routines** holds reusable exercise plans. Create one or edit a starter. Choose **Plan** to open Calendar with that routine selected.
 - **Calendar** shows planned and completed workouts. Pick a date, plan a routine, then start it from that date's list. Finishing that session marks the plan complete.
 - **Timer** opens a countdown from any tracker screen. Tap 10 seconds, 30 seconds or one minute to start immediately, or enter your own minutes and seconds.
+- **Settings → Color theme** offers Teal, Ocean, Plum, and Dark. The app applies your choice immediately and remembers it on this device.
 - **Supplements** opens directly from the bottom navigation. Pick a date and tap **+** to log a product or **−** to remove its most recent entry on that date. The product library includes timing notes and label links. Add listed products at once, create a shortcut for a whole blend, or paste entries under **Manage shortcuts** using `Product name | Usual serving`. The **Protein** section totals grams from foods and shakes for the same date and supports an optional goal.
 
 ## Set reminders

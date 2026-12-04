@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="app.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <main id="welcome" class="welcome" hidden>
@@ -302,7 +303,7 @@
         <section>
     <div class="row"><button class="alt nav" id="prev" aria-label="Previous month">‹</button>
     <div id="monthTitle"></div><button class="alt nav" id="next" aria-label="Next month">›</button></div>
-    <div class="ring"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="82" fill="none" stroke="#e7eee8" stroke-width="14"/><circle id="progress" cx="95" cy="95" r="82" fill="none" stroke="#209469" stroke-linecap="round" stroke-width="14" stroke-dasharray="515.22" stroke-dashoffset="515.22"/></svg>
+    <div class="ring"><svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="82" fill="none" stroke-width="14"/><circle id="progress" cx="95" cy="95" r="82" fill="none" stroke-linecap="round" stroke-width="14" stroke-dasharray="515.22" stroke-dashoffset="515.22"/></svg>
     <div class="center"><strong id="total">0</strong><small id="goalText">of 30 miles</small></div></div>
     <div class="center" id="remaining"></div>
     <div class="bars" id="bars" aria-label="Daily mileage chart"></div>
@@ -365,6 +366,40 @@
 
       <div id="settings" class="panel" hidden>
         <h1 tabindex="-1">Settings</h1>
+        <section>
+          <fieldset id="themeOptions" class="theme-options">
+            <legend>Color theme</legend>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="teal" checked>
+              <span>Teal</span>
+              <span class="theme-preview" data-theme="teal" aria-hidden="true"></span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="ocean">
+              <span>Ocean</span>
+              <span class="theme-preview" data-theme="ocean" aria-hidden="true"></span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="plum">
+              <span>Plum</span>
+              <span class="theme-preview" data-theme="plum" aria-hidden="true"></span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="dark">
+              <span>Dark</span>
+              <span class="theme-preview" data-theme="dark" aria-hidden="true"></span>
+            </label>
+          </fieldset>
+          <p id="themeStatus" class="notice" role="status"></p>
+        </section>
+        <section id="appUpdates" hidden>
+          <h2>App updates</h2>
+          <div class="row">
+            <button class="alt" id="checkForUpdate">Check for updates</button>
+            <button id="installUpdate" hidden>Install update</button>
+          </div>
+          <p id="appUpdateStatus" class="form-note" role="status"></p>
+        </section>
         <section>
           <h2>On-device profile</h2>
           <p id="profileName"></p>
@@ -477,5 +512,6 @@
   <script src="supplements.js"></script>
   <script src="profile.js"></script>
   <script src="timer.js"></script>
+  <script src="updates.js"></script>
 </body>
 </html>

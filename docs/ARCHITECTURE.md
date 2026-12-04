@@ -5,6 +5,8 @@ Static HTML/CSS/JavaScript; no dependencies or build system. Root is the deploya
 | File | Responsibility |
 |---|---|
 | index.html / app.css | App screens, navigation and responsive styling. |
+| theme.js | Immediate palette selection and the device-local `my-fitness-theme` preference. |
+| updates.js | Service worker registration, update checks and explicit installation from Settings. |
 | tracker.js | Tracker navigation, running, water, weight, activity logging and goals. |
 | storage.js | Local persistence, backup validation, legacy migration and recovery. |
 | profile.js | Welcome screen, optional device-local username and service-worker registration. |
@@ -34,4 +36,4 @@ Schema version 5 adds optional daily `reminders` on supplement shortcuts and the
 Gradually extract pure modules for date/unit conversion, exercise catalog, domain models, derived metrics and UI rendering. Prefer simple vanilla JS until a clear need for a framework. Add migration fixtures for any future schema change and preserve the original storage key. Consider IndexedDB if storage requirements justify it.
 
 ## Offline and deployment
-Relative paths support GitHub Pages repository subpaths. Service workers require localhost or HTTPS. Each worker precaches a versioned shell and serves it until any new worker activates after the old pages close. Bump the cache version and update the asset list when changing runtime files. Cache storage is separate from fitness state. Browser and installed app contexts may store separate data. Keep backups in case the browser or OS clears storage.
+Relative paths support GitHub Pages repository subpaths. Service workers require localhost or HTTPS. Each worker precaches a versioned shell and serves it until a new worker activates after the old pages close, or the user installs an already-downloaded update from a single open copy. Bump the cache version and update the asset list when changing runtime files. Cache storage is separate from fitness state. Browser and installed app contexts may store separate data. Keep backups in case the browser or OS clears storage.
